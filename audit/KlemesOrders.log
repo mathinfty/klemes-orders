@@ -1,0 +1,167 @@
+Lean (version 4.24.0, x86_64-unknown-linux-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+Mathlib f897ebcf72cd16f89ab4577d0c826cd14afaafc7
+Command: lean -j2 -t0 KlemesOrders.lean
+Source SHA256: 47e70a565f968042e6f4aa4bcae6773badf20a7e9fa95080ce3c7f9fd570eb1f
+Source: 8725 lines; 33 direct Mathlib imports
+
+'KL.Kernel.continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Kernel.deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.min_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.primitive_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Kernel.respects' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.optimal_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.flow2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.flow3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Optimal.contains_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.order1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.order2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.order3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.order4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.RespectsMoves.of_L' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.FOrder_of_L' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.exp_P_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.limit_P' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.L_of_FOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
+KL.klemes_equivalence {n : ℕ} (x y : Fin n → ℝ) (hx : ∀ (i : Fin n), 0 ≤ x i) (hy : ∀ (i : Fin n), 0 ≤ y i) :
+  (∀ (t : ℝ),
+      0 < t →
+        ∑ i, (min (x i) t + t * max (Real.log (x i / t)) 0) ≤ ∑ i, (min (y i) t + t * max (Real.log (y i / t)) 0)) ↔
+    ∀ (k r : ℕ),
+      1 ≤ k →
+        1 ≤ r →
+          (∏ i, ∑ j ∈ Finset.range (r + 1), Polynomial.C (x i ^ j / ↑j.factorial) * Polynomial.X ^ j).coeff k ≤
+            (∏ i, ∑ j ∈ Finset.range (r + 1), Polynomial.C (y i ^ j / ↑j.factorial) * Polynomial.X ^ j).coeff k
+'KL.L_iff_FOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.klemes_equivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.generated_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.F_multiindex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.klemes_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+KL.klemes_original {n : ℕ} (x y : Fin n → ℝ) (hx : ∀ (i : Fin n), 0 ≤ x i) (hy : ∀ (i : Fin n), 0 ≤ y i) :
+  (∀ (φ : ℝ → ℝ),
+      (∀ (s : ℝ), 0 ≤ s → 0 ≤ φ s) →
+        MonotoneOn φ (Set.Ici 0) →
+          ConcaveOn ℝ (Set.Ici 0) φ →
+            (∀ (s : ℝ), 0 ≤ s → IntervalIntegrable (fun u => φ u / u) MeasureTheory.volume 0 s) →
+              ∑ i, ∫ (u : ℝ) in 0..x i, φ u / u ≤ ∑ i, ∫ (u : ℝ) in 0..y i, φ u / u) ↔
+    ∀ (k r : ℕ),
+      1 ≤ k →
+        1 ≤ r →
+          ∑ j with ∑ i, ↑(j i) = k, ∏ i, x i ^ ↑(j i) / ↑(↑(j i)).factorial ≤
+            ∑ j with ∑ i, ↑(j i) = k, ∏ i, y i ^ ↑(j i) / ↑(↑(j i)).factorial
+'KL.integral_iff_L' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.klemes_original' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.mode_term' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.mode_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.F_mono_r' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.slope_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.InfL_of_InfF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.separation_cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.eval_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.small_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.InfF_of_InfL' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.InfL_iff_InfF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.exponential_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.sparse_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.inf_sparse_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.uniform_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.window_of_not_L' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.exists_involutive_schedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.exists_schedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.robust_sampling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.sample_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.inf_sample_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.one_coefficient_per_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.boundedWords_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.occupancy_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.maxLoad_order_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.occupancy_sparse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.occupancy_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.occupancy_schedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Touch.small_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.scale_F' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.lower_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Cell.G_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Cell.G_deriv_continuousOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Cell.cell_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Touch.off_contact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.determines_of_tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Determines.no_miss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.interior_touch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.boundary_touch' depends on axioms: [propext, Classical.choice, Quot.sound]
+KL.exact_sampling_criterion {n : ℕ} (hn : 3 ≤ n) (D : ℕ → ℕ → Prop) :
+  (∀ (x y : List ℝ),
+      x.length = n →
+        y.length = n → KL.NN x → KL.NN y → (KL.L x y ↔ ∀ (k r : ℕ), 1 ≤ k → 1 ≤ r → D k r → KL.F k r x ≤ KL.F k r y)) ↔
+    (∃ k r, 1 ≤ k ∧ k ≤ r ∧ D k r) ∧
+      (∀ (a : ℝ), 0 < a → a < 2 → ∀ (N : ℕ), ∃ k r, N ≤ r ∧ a * ↑r < ↑k ∧ ↑k ≤ 2 * ↑r ∧ D k r) ∧
+        ∀ (a b : ℝ), 2 < a → a < b → b ≤ ↑n → ∀ (N : ℕ), ∃ k r, N ≤ r ∧ a * ↑r < ↑k ∧ ↑k < b * ↑r ∧ D k r
+'KL.sharp_sampling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.exact_sampling_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.L_pair_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.sharp_sampling_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.sharp_sampling_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.sharp_sampling_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Cell.L_iff_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Cell.FOrder_iff_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.L_triple_same_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.L_small_same_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.determines_equal_of_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.off_contact_equal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.finite_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.low_pair_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.shift_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.shift_fails_at_contact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.low_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.low_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.LowSamples.max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.DeterminesEqual.low' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.DeterminesEqual.no_miss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.ProbExample.balance_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.interior_equal_touch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.boundary_equal_touch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.sharp_equal_sampling' depends on axioms: [propext, Classical.choice, Quot.sound]
+KL.exact_probability_criterion {n : ℕ} (hn : 4 ≤ n) (D : ℕ → ℕ → Prop) :
+  (∀ (p q : Fin n → ℝ),
+      (∀ (i : Fin n), 0 ≤ p i) →
+        (∀ (i : Fin n), 0 ≤ q i) →
+          ∑ i, p i = 1 →
+            ∑ i, q i = 1 →
+              ((∀ (k r : ℕ), KL.occupancy p k r ≤ KL.occupancy q k r) ↔
+                ∀ (k r : ℕ), 1 ≤ k → 1 ≤ r → D k r → KL.occupancy p k r ≤ KL.occupancy q k r)) ↔
+    (∀ (N : ℕ), ∃ k r, N ≤ r ∧ r < k ∧ k ≤ 2 * r ∧ D k r) ∧
+      (∀ (a : ℝ), 0 < a → a < 3 → ∀ (N : ℕ), ∃ k r, N ≤ r ∧ a * ↑r < ↑k ∧ ↑k ≤ 3 * ↑r ∧ D k r) ∧
+        ∀ (a b : ℝ), 3 < a → a < b → b ≤ ↑n → ∀ (N : ℕ), ∃ k r, N ≤ r ∧ a * ↑r < ↑k ∧ ↑k < b * ↑r ∧ D k r
+'KL.determines_probability_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.exact_probability_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.order2_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.equal_sampling_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.equal_sampling_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.equal_sampling_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.three_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.three_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.probability_sampling_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.probability_sampling_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.probability_sampling_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.probability_sampling_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Rational.check_iff_L' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Rational.check_iff_FOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Rational.yes_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Rational.no_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Rational.same_sum_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Rational.same_sum_product_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Rational.guarded_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Dimension.triple_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Dimension.standard_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.no_finite_scores_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.no_finite_scores' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.no_finite_scores_of_three_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.ProbDimension.lift_parameters' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.ProbDimension.standard_probabilities' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.no_finite_prob_scores_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.no_finite_prob_scores_of_four_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Lean exit code: 0
+Distinct axiom reports: 117
+Wall time in seconds: 358.42
+PASS

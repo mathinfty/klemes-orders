@@ -1,0 +1,1541 @@
+% Self-contained LaTeX manuscript. Compile with a current LaTeX distribution
+% (two passes for references) or with tectonic. No external inputs are needed.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amsthm,amssymb,mathtools}
+\usepackage{geometry,xcolor,enumitem,titlesec,booktabs,array,fancyhdr}
+\usepackage{hyperref}
+\geometry{left=26mm,right=26mm,top=26mm,bottom=25mm,headheight=14pt,headsep=12pt}
+\definecolor{ink}{HTML}{182933}
+\definecolor{accent}{HTML}{0A615E}
+\definecolor{muted}{HTML}{516672}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+  pdfauthor={},pdftitle={Equivalence of the Klemes orders and sparse coefficient tests},
+  pdfsubject={Symmetric polynomials, majorization and sparse comparisons with Lean 4 proofs}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}Kleme\v{s} orders and sparse coefficient tests}
+\fancyhead[R]{\small\sffamily\color{muted}Unrefereed draft}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\sffamily\bfseries\large\color{accent}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\sffamily\bfseries\normalsize\color{ink}}{\thesubsection}{0.65em}{}
+\titlespacing*{\section}{0pt}{14pt plus 3pt minus 2pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 2pt minus 1pt}{3pt}
+\setlist[enumerate]{topsep=4pt,itemsep=3pt,parsep=1pt,leftmargin=2.15em,label=\textup{(\roman*)}}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.6em}
+\linespread{1.035}
+\widowpenalty=9000
+\clubpenalty=9000
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Lle}{\preceq_{\!L}}
+\newcommand{\Fle}{\preceq_{\!F}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cyc}{\mathrm{cyc}}
+\newcommand{\Klemes}{Kleme\v{s}}
+\newcommand{\lean}[1]{{\small\ttfamily\detokenize{#1}}}
+\newcommand{\eqn}[1]{\eqref{#1}}
+\DeclareMathOperator{\supp}{supp}
+\begin{document}
+\color{ink}
+\thispagestyle{plain}
+\noindent{\sffamily\bfseries\fontsize{21}{25}\selectfont
+Equivalence of the \Klemes{} orders\\and sparse coefficient tests\par}
+\vspace{6pt}
+\noindent{\small\sffamily\color{accent}Research preprint
+\quad\textbullet\quad Lean-verified results\quad\textbullet\quad 26 December 2026\par}
+\vspace{4pt}
+\noindent{\small\color{muted}No claim of priority is made. The accompanying formal proofs
+verify the statements identified in the appendix. The exposition and its historical
+attribution remain subject to independent review.\par}
+\vspace{9pt}
+\noindent\textbf{Abstract.}
+We prove the converse of \Klemes's comparison theorem for products of truncated
+exponentials. For nonnegative vectors of arbitrary lengths, comparison of
+logarithmic sums is equivalent to coefficientwise comparison at every
+truncation order. We identify the threshold order in equal dimensions as
+the least preorder with closed upper sections that is compatible with
+permutations, adjoining common entries and four elementary deformations.
+A barrier for the logarithmic sums forces an extremizer to contain a
+prescribed coordinate, allowing induction.
+We give an exact rational decision procedure and show that no fixed finite list
+of real-valued scores suffices even on strictly decreasing positive triples.
+The equivalence extends to nonnegative sequences without summability assumptions.
+A failed comparison forces exponential separation on an open interval of ratios
+of degree to truncation order. We characterize exactly which sets of coefficient
+tests suffice on the nonnegative cone and on the probability simplex.
+A single schedule using only one degree per cutoff works in every dimension
+and yields sparse tests for stochastic comparison of maximum occupancies.
+
+\section{The two comparisons}\label{sec:intro}
+
+For a finite list $x=(x_1,\ldots,x_n)$ of nonnegative real numbers write
+$S(x)=\sum_i x_i$ and $Q(x)=\sum_i x_i^2$. For $t>0$ put
+\begin{equation}\label{eq:psi}
+ \psi_t(u)=
+ \begin{cases}
+   u,&0\le u\le t,\\
+   t(1+\log(u/t)),&u>t,
+ \end{cases}
+ \qquad \Psi_t(x)=\sum_{i=1}^n\psi_t(x_i).
+\end{equation}
+With $\N=\{0,1,\ldots\}$, define for $k,r\in\N$
+\begin{equation}\label{eq:def}
+ T_r(v)=\sum_{j=0}^r\frac{v^j}{j!},\qquad
+ G_r(x;w)=\prod_{i=1}^n T_r(x_iw),\qquad
+ F_{k,r}(x)=[w^k]G_r(x;w).
+\end{equation}
+Equivalently, expansion of the product gives the multi-index sum
+\begin{equation}\label{eq:multi}
+ F_{k,r}(x)=\sum_{\substack{j_1+\cdots+j_n=k\\0\le j_i\le r}}
+                   \prod_{i=1}^n\frac{x_i^{j_i}}{j_i!}.
+\end{equation}
+The order $x\Lle y$ means that $\Psi_t(x)\le\Psi_t(y)$ for all $t>0$.
+The order $x\Fle y$ means that $F_{k,r}(x)\le F_{k,r}(y)$ for every
+$r\ge1$ and $k\ge0$. Both relations are invariant under permutations and
+insertion or deletion of zeros. They are preorders on lists. The constant
+coefficient is always one, and $G_0=1$.
+
+\begin{theorem}[Equivalence]\label{thm:main}
+For any two finite nonnegative lists,
+\[
+                         x\Lle y\quad\Longleftrightarrow\quad x\Fle y.
+\]
+There is no restriction on the two coordinate sums.
+\end{theorem}
+
+\Klemes{} introduced these comparisons in the study of symmetric polynomials
+and inequalities for power sums \cite[eqs.~(2)--(4), (11)--(13)]{K08}. He proved
+$x\Fle y\Rightarrow x\Lle y$ in Theorem~9 and proposed the converse
+\cite[p.~3]{K08}. His later discussion \cite[p.~18 of the preprint]{K11}
+identifies the missing implication as (14) $\Rightarrow$ (13) in that preprint.
+His local gradient estimates and Theorem~15 of \cite{K08} give a route to
+the converse provided that suitable monotone paths exist. The path condition
+for \eqn{eq:psi} is Example~1(a) following his general Conjecture~16 on
+families with totally nonnegative gradient matrices. We prove the order
+implication directly. Neither the general path conjecture nor the existence
+of a global path in that example is asserted here.
+
+The proof occupies Sections~\ref{sec:barrier}--\ref{sec:reverse}.
+One issue is how to improve a candidate while maintaining infinitely many
+threshold constraints. The barrier below reduces that task to a count of
+coordinates and an identity for products. Another issue is how many
+coefficient tests are needed. We answer the finite decision question in
+Sections~\ref{sec:finite} and~\ref{sec:dimension} and study sparse sampling
+in Sections~\ref{sec:gap}--\ref{sec:probsharp}. Appendix~\ref{sec:small}
+treats the exceptional low dimensions.
+
+\section{A barrier for the threshold inequalities}\label{sec:barrier}
+
+For fixed $t>0$, the function $\psi_t$ is continuous and strictly increasing
+in its argument. It satisfies $0\le\psi_t(u)\le u$, with strict upper
+inequality for $u>t$, by $\log v<v-1$ for $v>1$. In particular
+$\Psi_t(x)=S(x)$ once $t$ bounds all entries. Thus $x\Lle y$ implies
+$S(x)\le S(y)$.
+
+As a function of $t$, $\Psi_t(x)$ extends continuously to $0$ with value
+$0$. Its derivative for $t>0$ is
+\begin{equation}\label{eq:lambda}
+ \Lambda_x(t)=\sum_{x_i>t}\log(x_i/t).
+\end{equation}
+Indeed the two one-sided derivatives agree at a positive entry $x_i=t$.
+In particular $\Psi_t(x)$ is nondecreasing in $t$. For $0<s<t$,
+\begin{equation}\label{eq:counts}
+ \#\{i:x_i\ge t\}\log(t/s)
+ \ \le\ \Lambda_x(s)-\Lambda_x(t)\
+ \le\ \#\{i:x_i>s\}\log(t/s).
+\end{equation}
+Every entry at least $t$ contributes exactly $\log(t/s)$ and those in
+$(s,t)$ contribute between zero and this value.
+
+\begin{lemma}[Barrier]\label{lem:barrier}
+Let $a\ge0$ and let $M$ bound all coordinates of $y$ from above.
+Suppose $S(z)\le S(y)$ and $\Psi_t(z)\le\Psi_t(y)$ for $0<t\le a$.
+If at most one coordinate of $z$, counted with multiplicity, lies in
+$(a,M)$, then $z\Lle y$.
+\end{lemma}
+
+\begin{proof}
+Put $H(t)=\Psi_t(y)-\Psi_t(z)$, with $H(0)=0$. For $t\ge M$, $t>0$,
+we have $H(t)\ge S(y)-S(z)\ge0$. A negative value therefore requires
+$a<t<M$. Since $H(a),H(M)\ge0$, the mean value theorem gives
+$a<d<t<c<M$ with $H'(d)<0<H'(c)$.
+
+Let $h=\#\{i:z_i\ge M\}$. If $\#\{i:y_i>c\}\le h$, apply
+\eqn{eq:counts} between $c$ and $M$ to obtain
+$H'(c)\le H'(M)=-\Lambda_z(M)\le0$. Otherwise at least $h+1$ entries
+of $y$ are greater than $c$, while at most $h+1$ entries of $z$ are
+greater than $d$. Applying \eqn{eq:counts} between $d$ and $c$ gives
+$H'(d)\ge H'(c)$. Both alternatives contradict the choice of $c,d$.
+\end{proof}
+
+We use the following observation each time the barrier is applied with a
+positive cut $a$. For any block of $p$ entries $u_i\ge a$ and $0<t\le a$,
+\begin{equation}\label{eq:block}
+ \sum_{i=1}^p\psi_t(u_i)
+   =t\left(p(1-\log t)+\log\prod_{i=1}^p u_i\right).
+\end{equation}
+Preserving the product of a block, while keeping the old and new entries
+above or at the cut, preserves every threshold comparison up to the cut.
+
+\section{Local changes of the coefficients}\label{sec:moves}
+
+The following calculation isolates the directions needed in the extremal
+argument. It is closely related to the local inequalities in
+\cite[Lemmas~12 and~13, Corollary~14]{K08}. We include the coefficient
+calculation so that ties and zero entries require no interior approximation.
+
+\begin{lemma}[Four directions]\label{lem:moves}
+At the displayed entries, each of the following velocities gives a
+nonnegative directional derivative of every $F_{k,r}$, with all other
+entries fixed and nonnegative.
+\[
+\begin{array}{c@{\qquad}l@{\qquad}l}
+  &\text{entries and constraints}&\text{velocity}\\[2pt]
+ \mathrm{I}&u\ge0&1\\
+ \mathrm{II}&0\le b\le c&(1,-1)\\
+ \mathrm{III}&0\le a\le c&(-a,c)\\
+ \mathrm{IV}&0\le a\le b\le c&
+       \bigl(-a(c-b),\ b(c-a),\ -c(b-a)\bigr).
+\end{array}
+\]
+\end{lemma}
+
+\begin{proof}
+Fix $r\ge1$ and abbreviate $P_u=T_r(uw)$ and $P'_u=\partial_uP_u$.
+The remaining factors have nonnegative coefficients, so we need only
+consider the listed entries. We have
+\begin{equation}\label{eq:Pprime}
+ P'_u=wT_{r-1}(uw)=wP_u-\frac{u^r}{r!}w^{r+1}.
+\end{equation}
+This proves I. The derivative in II is
+$w^{r+1}(c^rP_b-b^rP_c)/r!$, whose coefficients are nonnegative since
+$c^rb^j\ge b^rc^j$ for $0\le j\le r$.
+
+For III write $A(a,c)=P_a\,cP'_c-aP'_aP_c$. Pairing the exponents
+$(i,j)$ and $(j,i)$ in the product gives
+\begin{equation}\label{eq:skew}
+ A(a,c)=\sum_{0\le i<j\le r}
+    \frac{j-i}{i!\,j!}\,(a^ic^j-a^jc^i)w^{i+j}.
+\end{equation}
+Each summand has nonnegative coefficient when $a\le c$.
+
+For IV the three velocities sum to zero. Using \eqn{eq:Pprime}, the
+derivative of $P_aP_bP_c$ is
+\[
+ \frac{w^{r+1}}{r!}\sum_{\cyc} a^{r+1}(c-b)P_bP_c
+ =\frac{w^r}{r!}\sum_{\cyc} a^{r+1}A(b,c),
+\]
+where the cyclic sums run over $(a,b,c),(b,c,a),(c,a,b)$.
+In the second equality, the boundary terms in
+$A(b,c)-w(c-b)P_bP_c=w^{r+1}(b^{r+1}P_c-c^{r+1}P_b)/r!$
+cancel cyclically. By \eqn{eq:skew}, the factor accompanying
+$(j-i)w^{i+j}/(i!\,j!)$ in the last sum is
+\[
+ \begin{vmatrix}
+ a^i&b^i&c^i\\ a^j&b^j&c^j\\ a^{r+1}&b^{r+1}&c^{r+1}
+ \end{vmatrix}\ge0.
+\]
+To see the sign, factor out $(abc)^i$ and use convexity of
+$v\mapsto v^{(r+1-i)/(j-i)}$ at the ordered abscissae
+$a^{j-i},b^{j-i},c^{j-i}$. The assertion at repeated or zero entries
+also follows by continuity.
+\end{proof}
+
+Along a differentiable deformation whose velocity is a nonnegative linear
+combination of these directions at each interior time, every coefficient is
+nondecreasing by the mean value theorem. The directions may share entries.
+In particular we may add $m$ copies of a direction that act on $m$ equal
+entries and use the same one or two further entries.
+
+\section{The least preorder preserved by four deformations}\label{sec:extreme}
+
+We state the extremal argument in a form independent of polynomials.
+Let $R$ be a preorder on finite real lists. Call $R$ admissible if it
+satisfies the following conditions.
+\begin{enumerate}
+\item Permuting the entries of either list preserves $R$. If $x\,R\,y$,
+adjoining the same nonnegative entry to both lists preserves the relation.
+\item For every fixed $x$ and $n$, the upper section
+$\{v\in\R^n:x\,R\,v\}$ is closed.
+\item The initial and final lists of each of the four motions specified
+below are in relation $R$, in that order.
+\end{enumerate}
+In I increase a single nonnegative entry. In II replace $(b,c)$ by
+$(b+h,c-h)$ with $b,h\ge0$ and $b+h\le c-h$. In III and IV let $m\ge1$,
+$0<h<a$ and let $m$ entries move together as $A(s)=a-s$ for $0\le s\le h$.
+Write $u^{[m]}$ for a block of $m$ copies of $u$. The other moving
+entries are functions of a real variable, differentiable at every point
+of $[0,h]$ and satisfying the following conditions there.
+\begin{align*}
+ \mathrm{III}\quad &(C,A^{[m]}),\qquad
+       a\le C,\qquad C'=mC/A.\\
+ \mathrm{IV}\quad &(B,C,A^{[m]}),\qquad
+       a\le B<C,\qquad
+       B'=\frac{mB(C-A)}{A(C-B)},\qquad
+       C'=-\frac{mC(B-A)}{A(C-B)}.
+\end{align*}
+These are motions of the displayed blocks alone. Condition (i) allows
+unchanged nonnegative entries anywhere in a list. Multiple copies of
+the same value in III and IV will let us place a threshold cut just
+below a repeated coordinate.
+
+\begin{theorem}[Minimality]\label{thm:minimal}
+For every admissible preorder $R$ and every pair of nonnegative lists of
+the same length,
+\[
+                       x\Lle y\quad\Longrightarrow\quad x\,R\,y .
+\]
+The threshold order is itself admissible, and hence is least on this
+domain among the restrictions of all admissible preorders.
+\end{theorem}
+
+\subsection{Compactness and the choice of an extremizer}
+
+For the proof take $R$ to be the intersection of all admissible preorders.
+It is admissible since each defining property passes to intersections,
+including closedness of the upper sections. In particular proving
+$x\,R\,y$ proves the conclusion simultaneously for all these preorders.
+Assume $x\Lle y$ with both lists of length $n$.
+For $n>0$ put $M=\max_i y_i$ and consider
+\[
+ \mathcal K=\{z\in[0,\infty)^n:x\,R\,z,\ z\Lle y\}.
+\]
+This set contains $x$ by reflexivity. It is closed by (ii) and
+continuity of the threshold tests. It lies
+in $[0,S(y)]^n$ since $S(z)\le S(y)$, so it is compact. Choose $z$ in
+$\mathcal K$ maximizing $S(z)$, and among the maximizers choose one
+minimizing $Q(z)$. Any nonnegative $w$ of the same length with
+$z\,R\,w$ and $w\Lle y$ belongs to $\mathcal K$ by transitivity. Consequently
+\begin{equation}\label{eq:opt}
+ S(w)\le S(z),\qquad S(w)=S(z)\ \Longrightarrow\ Q(w)\ge Q(z).
+\end{equation}
+We will prove that $M$ occurs in $z$.
+
+\begin{lemma}\label{lem:sum}
+The chosen extremizer satisfies $S(z)=S(y)$.
+\end{lemma}
+
+\begin{proof}
+Suppose $S(z)<S(y)$. Select one largest entry $c$ of $z$. If every
+remaining entry is zero, increase $c$ by $S(y)-S(z)$. The new list $w$
+satisfies $z\,R\,w$ by I. The barrier with cut zero gives $w\Lle y$ because
+there is at most one positive entry in $w$. This contradicts
+\eqn{eq:opt}.
+
+Otherwise let $a>0$ be the largest remaining entry and take all its
+$m\ge1$ copies among those remaining. We may have $a=c$. For small $s\ge0$
+replace these copies of $a$ and the selected $c$ by copies of
+\[
+                 A=a-s,\qquad C=c(a/A)^m,
+\]
+respectively. Denote the resulting list by $w(s)$. We take $s$ small
+enough that $A>0$ and all unselected entries are below $A$. As
+$C\ge c\ge a$ and $C'=mC/A$, motion III gives $z\,R\,w(s)$. For $s>0$ we have
+\[
+                 \frac{d}{ds}S(w(s))=m(C/A-1)>0.
+\]
+This strict inequality holds even when $c=a$ initially. By continuity
+we can choose $s>0$ with $S(z)<S(w(s))<S(y)$. Since $A^m C=a^m c$,
+\eqn{eq:block} preserves the threshold sums up to $A$. Only $C$ can
+belong to $(A,M)$, so Lemma~\ref{lem:barrier} gives $w(s)\Lle y$.
+Again \eqn{eq:opt} is contradicted.
+\end{proof}
+
+\begin{lemma}\label{lem:contains}
+The extremizer $z$ has an entry equal to $M$.
+\end{lemma}
+
+\begin{proof}
+Suppose $M$ is missing. If $\max z<M$, take $\max z<t<M$ to obtain
+$\Psi_t(z)=S(z)=S(y)>\Psi_t(y)$. Hence $z$ has an entry $c>M$.
+Since $S(z)=S(y)\le nM$, there is also an entry below $M$. Select a
+largest such entry $b$. Thus $0\le b<M<c$.
+
+If no remaining entry lies in $(0,M)$, replace $(b,c)$ by $(b+s,c-s)$
+with $s>0$ small enough that $b+s<M<c-s$. This preserves $S$, decreases
+$Q$ by $2s(c-b-s)>0$, and gives $z\,R\,w$ by II.
+The barrier with cut zero applies since only $b+s$ can lie in $(0,M)$.
+This contradicts \eqn{eq:opt}.
+
+In the remaining case let $a$ be the largest remaining entry in $(0,M)$
+and select all its $m$ remaining copies. We have $0<a\le b<M<c$.
+Put $A=a-s$ and determine $B=B(s)<C=C(s)$ by
+\begin{equation}\label{eq:flow}
+        B+C=b+c+ms,\qquad BC=bc(a/A)^m.
+\end{equation}
+At $s=0$ the discriminant of the associated quadratic is $(c-b)^2>0$.
+Its ordered roots therefore give differentiable functions for small $s$
+with $B(0)=b$ and $C(0)=c$. Shrink the interval so that $A>0$,
+$0<B<M<C$, and every unselected entry below $M$ is below $A$.
+Differentiation of \eqn{eq:flow} gives
+\begin{equation}\label{eq:speed}
+        B'=\frac{mB(C-A)}{A(C-B)},\qquad
+        C'=-\frac{mC(B-A)}{A(C-B)}.
+\end{equation}
+In particular $B'>0$, since $A\le a<M<C$ for $s\ge0$. Hence
+$B\ge b\ge a\ge A$, with $B>A$ for $s>0$.
+
+Replace the selected block by $m$ entries $A$ together with $B,C$.
+By \eqn{eq:speed}, motion IV gives $z\,R\,w(s)$. The moving block
+preserves both sum and product by
+\eqn{eq:flow}. For $t\le A$, $t>0$, we can use \eqn{eq:block}. Only
+$B$ can lie in $(A,M)$, so Lemma~\ref{lem:barrier} gives $w(s)\Lle y$.
+Finally \eqn{eq:speed} yields
+\[
+  \frac{d}{ds}Q(w(s))=-2mA+2BB'+2CC'
+        =-\frac{2m}{A}(B-A)(C-A)<0\qquad(s>0).
+\]
+This violates the second part of \eqn{eq:opt}.
+\end{proof}
+
+\begin{proof}[Proof of the implication in Theorem~\ref{thm:minimal}]
+Induct on the common length, starting with reflexivity for the empty list.
+By Lemma~\ref{lem:contains} we may write $z=(M,z')$ and $y=(M,y')$ after
+permutations. Cancelling $\psi_t(M)$ gives $z'\Lle y'$, and hence
+$z'\,R\,y'$ by induction. Adjoining $M$ gives $z\,R\,y$. Since
+$x\,R\,z$, transitivity completes the induction.
+\end{proof}
+
+\subsection{Integral kernels and admissibility}
+
+The definition of the $L$ order in \cite[eqs.~(2)--(3)]{K08} uses a
+larger family of functions. We recover the reduction to \eqn{eq:psi}
+within the same argument. Let $\phi:[0,\infty)\to[0,\infty)$ be
+nondecreasing and concave, and suppose that
+\begin{equation}\label{eq:integral}
+          J_\phi(v)=\int_0^v\frac{\phi(u)}{u}\,du
+\end{equation}
+is finite for every $v\ge0$. The finiteness condition is implicit when
+$J_\phi$ is real-valued. The value at $v=0$ is zero. For real lists one
+can extend $J_\phi$ continuously by zero to negative arguments.
+
+\begin{corollary}[Integral formulation]\label{cor:int}
+For finite nonnegative lists, $x\Lle y$ if and only if
+$\sum_i J_\phi(x_i)\le\sum_i J_\phi(y_i)$ for every such $\phi$.
+\end{corollary}
+
+\begin{proof}
+Each $J_\phi$ is continuous, including at zero by integrability, and has
+derivative $\phi(v)/v$ for $v>0$ by continuity of $\phi$ there. The
+preorder defined by comparison of sums of $J_\phi$ has closed upper
+sections and satisfies (i). Motion I preserves it by monotonicity.
+For II the derivative on the open segment is
+$\phi(b)/b-\phi(c)/c\ge0$ at the current positive entries $b\le c$,
+since concavity and $\phi(0)\ge0$ make the ratio nonincreasing. The
+initial entry $b$ may be zero, by continuity. For III the derivative is
+$m(\phi(C)-\phi(A))/A\ge0$. For IV it is
+\[
+ \frac{m}{A(C-B)}
+  \left((C-A)\phi(B)-(C-B)\phi(A)-(B-A)\phi(C)\right)\ge0
+\]
+by concavity. Thus these preorders are admissible. After padding with
+zeros, the first part of Theorem~\ref{thm:minimal} proves the forward
+implication. For the reverse take $\phi(u)=\min(u,t)$, which gives
+$J_\phi=\psi_t$ on $[0,\infty)$ by direct integration.
+\end{proof}
+
+The same computation shows that the intersection of the preorders for
+$\phi(u)=\min(u,t)$ is admissible. Indeed all the stated conditions are
+preserved under intersections. One may extend $\psi_t(u)=u$ to negative
+arguments, retaining continuity for this last assertion. This proves the
+remaining assertion in Theorem~\ref{thm:minimal}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}, $L$ to $F$]
+The coefficient preorder has closed upper sections by polynomial
+continuity. A common entry $u\ge0$ multiplies both generating functions
+by $T_r(uw)$, which preserves coefficientwise comparison. Motion I and
+motion II are covered directly by Lemma~\ref{lem:moves}. For III the
+velocity is the sum of $m$ directions III at $(A,C)$ divided by $A$.
+For IV it is the sum of $m$ directions IV at $(A,B,C)$ divided by
+$A(C-B)$. Thus every coefficient is nondecreasing, so the coefficient
+preorder is admissible. Apply Theorem~\ref{thm:minimal} after padding
+with zeros.
+\end{proof}
+
+\section{A first-moment bound and the reverse implication}\label{sec:reverse}
+
+We give a quantitative proof of the implication in
+\cite[Theorem~9]{K08}. The loss in the lower estimate will also control
+the cost of selecting individual coefficients.
+
+\begin{lemma}\label{lem:exp}
+For $r\ge1$, $v\ge0$,
+\begin{equation}\label{eq:exp}
+          (r+1)^{-2} e^{r\psi_1(v)}
+             \le T_r(rv)\le e^{r\psi_1(v)} .
+\end{equation}
+Consequently, for $t>0$ and $x$ of length $n$,
+\begin{equation}\label{eq:eval}
+    (r+1)^{-2n}e^{r\Psi_t(x)/t}
+      \le G_r(x;r/t)\le e^{r\Psi_t(x)/t}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+If $0\le h\le r$, the first moment of the omitted terms gives
+\[
+ (r+1)(e^h-T_r(h))
+ \le\sum_{j>r}j\frac{h^j}{j!}=h(e^h-T_{r-1}(h))\le r e^h .
+\]
+Thus $T_r(h)\le e^h\le(r+1)T_r(h)$, proving \eqn{eq:exp} for $v\le1$.
+At $h=r$, the terms through degree $r$ are nondecreasing, so
+$e^r\le(r+1)^2r^r/r!$. When $v\ge1$,
+\[
+ \frac{v^r e^r}{(r+1)^2}
+   \le \frac{v^rr^r}{r!}\le T_r(rv)\le v^r T_r(r)\le v^re^r.
+\]
+Now $v^re^r=e^{r\psi_1(v)}$. Multiplication of the scalar bounds with
+$v=x_i/t$ gives \eqn{eq:eval} because $t\psi_1(u/t)=\psi_t(u)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}, $F$ to $L$]
+For each fixed $t>0$, \eqn{eq:eval} yields
+\begin{equation}\label{eq:log}
+                 \lim_{r\to\infty}\frac{t}{r}\log G_r(x;r/t)=\Psi_t(x).
+\end{equation}
+If $x\Fle y$, evaluation at $r/t>0$ gives
+$G_r(x;r/t)\le G_r(y;r/t)$. Both values are positive. Taking normalized
+logarithms and passing to the limit proves $x\Lle y$.
+\end{proof}
+
+\section{A finite algebraic test}\label{sec:finite}
+
+In \cite[\S7]{K08}, \Klemes{} discusses the possibility of a finite
+description of these inequalities. There are two distinct questions. A
+test may use both lists to choose the quantities it compares, or one may
+require the same fixed scores to be evaluated separately on each list.
+The two questions have different answers.
+
+For a cut $a\ge0$ define
+\[
+ c_x(a)=\#\{i:x_i>a\},\quad
+ s_x(a)=\sum_{x_i\le a}x_i,\quad
+ p_x(a)=\prod_{x_i>a}x_i ,
+\]
+where an empty product is one. Set
+\[
+ d_a=c_x(a)-c_y(a),\qquad D_a=s_y(a)-s_x(a),\qquad P_a=p_x(a)/p_y(a).
+\]
+Let $\mathcal A$ consist of $0$ and all entries of $x$ and $y$. For
+$a\in\mathcal A$, let $a^+$ be the next strictly larger cut, or $+\infty$
+if there is none.
+
+\begin{theorem}[Finite criterion]\label{thm:finite}
+Either order in Theorem~\ref{thm:main} holds exactly when the following
+conditions all hold.
+\begin{enumerate}
+ \item $S(x)\le S(y)$.
+ \item $d_0<0$, or $d_0=0$ and $P_0\le1$.
+ \item For every $a\in\mathcal A$ with $d_a>0$, form
+ $q_a=D_a/d_a$. If $a<q_a\le a^+$, require $P_a\le q_a^{d_a}$.
+\end{enumerate}
+The test uses at most $1+\#x+\#y$ cuts, where $\#x,\#y$ denote list lengths.
+For rational inputs, all operations and comparisons can be performed
+exactly over the rationals.
+\end{theorem}
+
+\begin{proof}
+Normalize the difference before differentiating. For $a<t\le a^+$ and
+finite $t$,
+\begin{equation}\label{eq:cell}
+ H(t):=\frac{\Psi_t(y)-\Psi_t(x)}{t}
+    =\frac{D_a}{t}+d_a(\log t-1)-\log P_a,\qquad
+ H'(t)=\frac{d_a t-D_a}{t^2}.
+\end{equation}
+Both formulas include a finite right endpoint since the two branches in
+\eqn{eq:psi} agree to first order there. Near zero, $D_0=0$. It follows
+that (ii) is necessary and sufficient for $H$ to be nonnegative near
+zero. Similarly (i) characterizes nonnegativity for all sufficiently
+large $t$. At a candidate in (iii), $H(q_a)=\log(q_a^{d_a}/P_a)$, proving
+necessity of (iii).
+
+If (i) and (ii) hold and $H$ takes a negative value, there is a first
+point $t_*$ attaining its negative global minimum, by compactness away
+from zero and infinity. Choose the largest $a\in\mathcal A$ strictly below
+$t_*$. By differentiability $D_a=d_a t_*$. If $d_a\le0$, then
+$H'(s)=d_a(s-t_*)/s^2\ge0$ on $(a,t_*)$, contrary to the choice of the
+first minimizer. Hence $d_a>0$ and $q_a=t_*$, which violates (iii).
+This also treats repeated cuts and intervals of minima.
+\end{proof}
+
+\begin{example}
+Take $x=(6,6,1)$, $y=(9,2,2)$. Both sums equal $13$ and both products
+equal $36$. At $a=2$ we obtain $d_a=1$, $D_a=3$, $P_a=4$ and $a^+=6$.
+Thus $x\Lle y$ fails at $t=3$, since $H(3)=\log(3/4)<0$. In the reverse
+direction the positive excess cuts are $1$ and $6$. Their candidates are
+$1$, outside $(1,2]$, and $9$, with $P_6=9$ giving equality.
+Hence $y\Lle x$. The rational checker in the
+accompanying formalization decides both comparisons.
+\end{example}
+
+\section{Limits on fixed scores}\label{sec:dimension}
+
+A family of real-valued functions $f_1,\ldots,f_m$ represents the order
+on a domain if for all $x,y$ in that domain
+\begin{equation}\label{eq:scores}
+                 x\Lle y\quad\Longleftrightarrow\quad
+                 f_j(x)\le f_j(y)\quad(1\le j\le m).
+\end{equation}
+No regularity of the functions is assumed. In the terminology of
+\cite{HBG}, such a family is a finite multi-utility representation.
+Theorem~\ref{thm:main} supplies a countable family via the coefficients.
+
+\begin{theorem}\label{thm:scores}
+There is no finite representation \eqn{eq:scores} on strictly decreasing
+positive triples, or on strictly decreasing positive probability vectors
+of length four. Consequently there is none on the nonnegative cone in any
+dimension $n\ge3$, or even on the positive probability vectors with $n\ge4$
+coordinates.
+\end{theorem}
+
+The triples here have varying sums. For decreasing nonnegative triples of
+fixed sum, \cite[Corollary~18]{K08} gives a two-score criterion. In our
+notation, $(a,b,c)\Lle(A,B,C)$ is equivalent to $a\ge A$ and $abc\le ABC$.
+Indeed, necessity follows by testing between the maxima if $a<A$, and
+by the small-threshold condition in Theorem~\ref{thm:finite}.
+Conversely, for $0<t\le c$ the product comparison suffices since then
+$abc>0$ and $\psi_t(u)\ge t(1+\log(u/t))$ for $u>0$, with equality for
+$u\ge t$. If $c=0$ there are no such thresholds. In either case only
+$b$ can lie in $(c,A)$, so Lemma~\ref{lem:barrier} completes the argument.
+
+\begin{proof}
+First consider $x=(a,b,c)$ and $y=(A,B,C)$ satisfying
+\[
+ 0<c<C<B<T<b<a<A,\qquad T=ab/A .
+\]
+Then
+\begin{equation}\label{eq:trip}
+                   x\Lle y\quad\Longleftrightarrow\quad T\le B+C-c.
+\end{equation}
+Necessity follows by evaluating at $t=T$, where
+$\Psi_T(y)-\Psi_T(x)=B+C-c-T$. For sufficiency, put $D=B+C-c\ge T$.
+Since $(A-a)(A-b)\ge0$ we have $a+b\le A+T$, giving the sum test.
+Also $cT\le cD\le BC$ by $(B-c)(C-c)\ge0$, giving the product test.
+The only cut of positive excess is $B$, with $d_B=1$, $P_B=T$ and
+$q_B=D$, so Theorem~\ref{thm:finite} applies.
+
+Given an integer $h\ge2$, let
+\[
+ \delta=\frac{1}{100(h+1)},\qquad
+ \eta=\delta^2/2,\qquad p,q\in\{\delta,2\delta,\ldots,h\delta\}.
+\]
+Define
+\begin{equation}\label{eq:examples}
+ \begin{aligned}
+ x_p&=(3,\ 2+p,\ 1/4-p/2-p^2),\\
+ y_q&=(6/(1+4q),\ 3/4,\ 1/2+4q+q^2-\eta).
+ \end{aligned}
+\end{equation}
+In the notation of \eqn{eq:trip}, $0<c\le1/4<C<3/4=B$,
+$1\le T=(1+p/2)(1+4q)<11/10$, and $A>11/2$. These inequalities
+follow from $0<p,q,\eta\le1/100$. In particular $S(x_p)<S(y_q)<8$,
+and direct subtraction gives
+\begin{equation}\label{eq:margin}
+ B+C-c-T=(p-q)^2-\eta .
+\end{equation}
+Thus $x_p\Lle y_q$ exactly when $p\ne q$.
+
+To realize the same pattern on four coordinates with fixed sum, put
+$K=100/\eta$, $E=K-S(x_p)$ and $J=K-S(y_q)$. Prepend $E$ to $x_p$
+and $J$ to $y_q$. Both resulting lists are strictly decreasing, with
+$E>J>K-8$. For $\rho=E/J$ we have
+\[
+ 0<\rho-1=\frac{S(y_q)-S(x_p)}{K-S(y_q)}
+             <\frac{8}{K-8}<\frac{\eta}{8}.
+\]
+At all $0<t\le b$ the identity $E a=J(\rho a)$ and \eqn{eq:block}
+replace the comparison of the augmented lists by that of
+$(\rho a,b,c)$ and $(A,B,C)$. The latter pair still satisfies the
+interlacing assumptions, now with $T$ replaced by $\rho T$, since
+$T<\rho T<T+\eta<b$ and $\rho a<A$. If $p\ne q$ then
+$(p-q)^2\ge2\eta$ and \eqn{eq:margin} gives $B+C-c\ge T+\eta$.
+Thus the augmented comparison holds up to $b$ and extends to all
+thresholds by Lemma~\ref{lem:barrier} with cut $b$ and upper bound $J$.
+Indeed only $a$ lies in $(b,J)$ on the lower side and the sums agree.
+If $p=q$, the comparison already fails at $t=\rho T<b$.
+Dividing both augmented lists by $K$ preserves the pattern since
+$\psi_{\lambda t}(\lambda u)=\lambda\psi_t(u)$ for $\lambda>0$.
+
+In either construction denote the resulting pairs by $X_i,Y_i$.
+For each $i$, some score must satisfy $f_j(X_i)>f_j(Y_i)$. The same score
+cannot serve two different indices $i,i'$ since it would give
+\[
+ f_j(Y_i)<f_j(X_i)\le f_j(Y_{i'})<f_j(X_{i'})\le f_j(Y_i).
+\]
+Hence $m\ge h$, with $h$ arbitrary. For the nonnegative cone, pad by
+zeros. For positive probability vectors, append the same positive entries
+to all four-vectors and divide by the new common sum. The added terms
+cancel in every threshold comparison.
+\end{proof}
+
+\section{Nonnegative sequences}\label{sec:infinite}
+
+For a nonnegative sequence $x=(x_i)_{i\ge1}$ let $x^{(n)}$ denote its
+first $n$ entries, including the empty prefix for $n=0$. Define
+\[
+ \Psi_t(x)=\sup_n\Psi_t(x^{(n)}),\qquad
+ F_{k,r}(x)=\sup_n F_{k,r}(x^{(n)})
+\]
+in $[0,\infty]$. The prefix quantities are nondecreasing because
+$\psi_t\ge0$ and each new factor has constant coefficient one and no
+negative coefficients. Use the same order symbols for comparisons of
+these suprema.
+
+\begin{theorem}\label{thm:seq}
+For arbitrary nonnegative sequences $x,y$ one has
+$x\Lle y$ if and only if $x\Fle y$.
+\end{theorem}
+
+\begin{proof}
+Assume $x\Lle y$. If $y$ has finite support, a single prefix of $y$
+dominates every prefix of $x$ in $L$, so Theorem~\ref{thm:main} applies.
+Suppose $y$ has infinitely many positive entries. If a coefficient
+comparison fails, choose $X=x^{(n)}$ with $F_{k,r}(X)>F_{k,r}(y)$.
+Necessarily $k>0$ and $X$ has a positive entry. Decrease one such entry
+slightly, keeping it positive, to obtain $B$ with the same strict
+coefficient inequality by continuity. Strict monotonicity gives
+\[
+          \Psi_t(B)<\Psi_t(X)\le\Psi_t(y)\qquad(t>0).
+\]
+We show that $B\Lle y^{(m)}$ for a single $m$.
+
+Choose a prefix $Y$ of $y$ with more positive entries than $B$. For any
+fixed finite list $V$ and sufficiently small $t>0$,
+\[
+  \frac{\Psi_t(V)}t=\#\supp(V)(1-\log t)+\sum_{V_i>0}\log V_i .
+\]
+Hence $\Psi_t(B)\le\Psi_t(Y)$ for $0<t\le\delta$ with some $\delta>0$.
+On $[\delta,\delta+S(B)]$ the open sets given by
+$\Psi_t(B)<\Psi_t(y^{(m)})$ form an increasing cover. Compactness gives
+a single index, which we enlarge to include $Y$. For larger $t$ the
+left side is constant and the right side nondecreasing. This proves the
+claim, and Theorem~\ref{thm:main} contradicts the choice of $B$.
+
+Conversely, assume $x\Fle y$, fix $t>0$, and suppose $Z=\Psi_t(y)<\infty$,
+as the other case is automatic. Fix a prefix $X$ of $x$ and $r\ge1$.
+By \eqn{eq:eval}, $G_r(y^{(m)};r/t)\le e^{rZ/t}$ for every $m$.
+For $N=r\,\#X$ and $w=r/t$, monotonicity in $m$ yields
+\[
+ G_r(X;w)
+ \le\sum_{k=0}^N \bigl(\sup_m F_{k,r}(y^{(m)})\bigr)w^k
+ =\sup_m \sum_{k=0}^N F_{k,r}(y^{(m)})w^k
+ \le e^{rZ/t}.
+\]
+The middle equality uses only a finite sum of increasing sequences.
+By \eqn{eq:log}, $\Psi_t(X)\le Z$. Taking the supremum over $X$ proves
+the reverse implication.
+\end{proof}
+
+\section{Exponential separation of coefficients}\label{sec:gap}
+
+The passage from a failed threshold test to a failed coefficient test can
+be made quantitative. For finite $x$ define
+\begin{equation}\label{eq:mode}
+  A_x(t)=\sum_i\min(x_i/t,1),\qquad
+  m_i(r)=\lfloor r\min(x_i/t,1)\rfloor,\qquad
+  M_r=\sum_i m_i(r),
+\end{equation}
+where $M_r$ depends on $x,t$. We refer to $k/r$ as the slope of the
+coefficient test $(k,r)$. Write $n=\#x$ and $B_x(t)=\prod_i(1+x_i/t)$.
+The elementary estimates
+\begin{equation}\label{eq:floor}
+  rA_x(t)-n\le M_r\le rA_x(t),\qquad
+  m_i(r)-m_i(r-1)\in\{0,1\}\quad(r\ge1)
+\end{equation}
+provide a way of prescribing a degree.
+
+\begin{lemma}[Selecting a summand]\label{lem:select}
+If $s\ge1$ and $M_{s-1}\le k\le M_s$, then
+\begin{equation}\label{eq:select}
+   G_s(x;s/t)\le(s+1)^{2n}B_x(t) F_{k,s}(x)(s/t)^k .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $v=x_i/t$ the terms $a_j=(sv)^j/j!$, $0\le j\le s$, satisfy
+$(j+1)a_{j+1}=sv\,a_j$. Hence $m_i(s)$ is a maximizing index, including
+when $v=0$. For $m_i(s-1)\le j\le m_i(s)$ this largest term is at most
+$(s+1)(1+v)a_j$, since $j$ either equals the maximizing index or
+precedes it by one. Thus $T_s(sv)\le(s+1)^2(1+v)a_j$.
+Starting at all the smaller indices, increase $k-M_{s-1}$ of the indices
+that can increase by one. This gives $\sum_i j_i=k$. Multiplying the
+scalar estimates and retaining this summand in $F_{k,s}(x)(s/t)^k$
+gives \eqn{eq:select}.
+\end{proof}
+
+\begin{theorem}[Uniform exponential separation]\label{thm:gap}
+Fix a finite $x$, $t>0$ and $0\le Z<\Psi_t(x)$. The statements below
+hold uniformly for all finite nonnegative $y$ with $\Psi_t(y)\le Z$.
+\begin{enumerate}
+ \item There exist $\eps>0$ and $K\ge1$ such that for each $k\ge K$ one
+ can choose $1\le r\le k$, independently of $y$, with
+ \begin{equation}\label{eq:reversegap}
+           e^{\eps k}F_{k,r}(y)< F_{k,r}(x).
+ \end{equation}
+ \item There exist $0<a<b\le n$, $\eps>0$ and $R\ge1$ such that
+ \eqn{eq:reversegap} holds whenever $r\ge R$ and $a<k/r<b$.
+ The interval can be chosen arbitrarily close to $A_x(t)$ from below.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $\alpha=A_x(t)>0$ and choose $Z<Z'<\Psi_t(x)$. Suppose $1\le s\le r$,
+$M_{s-1}\le k\le M_s$ and $rZ\le sZ'$. For fixed $k$ the coefficient
+$F_{k,r}(x)$ is nondecreasing in $r$ by expansion of the product. Hence
+\begin{align}
+ F_{k,r}(x)(r/t)^k
+ &\ge F_{k,s}(x)(s/t)^k
+ \ge\frac{\exp(s\Psi_t(x)/t)}{(s+1)^{4n} B_x(t)},\label{eq:transfer}\\
+ F_{k,r}(y)(r/t)^k
+ &\le G_r(y;r/t)\le\exp(rZ/t)\le\exp(sZ'/t).\nonumber
+\end{align}
+Here we used \eqn{eq:select} and \eqn{eq:eval}. Since $k\le ns$, these
+inequalities imply \eqn{eq:reversegap} for all sufficiently large $s$,
+for example with $\eps=(\Psi_t(x)-Z')/(2t(n+1))$. The threshold for
+$s$ is independent of $y$ since $\log(s+1)/s\to0$.
+
+For (i), we may first replace $t$ by $\min(t,\max x)$, since this leaves
+$\Psi_t(x)$ unchanged and can only decrease $\Psi_t(y)$. The maximum of
+$x$ is positive. At least one summand of $M_k$ now equals $k$. Take
+$s=r$ to be the least positive index with $M_s\ge k$. Then $s\le k$,
+$M_{s-1}<k\le M_s$ and $s\ge k/n\to\infty$, as required.
+
+For (ii) keep the original threshold. Choose
+\begin{equation}\label{eq:window}
+                  \alpha Z/Z'<a<b<\alpha .
+\end{equation}
+If $a<k/r<b$ and $r$ is large, then
+$k<br\le r\alpha-n\le M_r$. Let $s$ be the least index with $M_s\ge k$.
+We have $s\le r$ and $s\ge k/\alpha>ar/\alpha$, so $s\to\infty$ and
+$rZ\le sZ'$. The estimates above prove (ii).
+\end{proof}
+
+\begin{corollary}[Sparse degrees]\label{cor:degrees}
+For finite lists or nonnegative sequences, $x\Fle y$ holds if and only if
+there are arbitrarily large $k$ for which
+\[
+               F_{k,r}(x)\le F_{k,r}(y)\qquad(1\le r\le k).
+\]
+\end{corollary}
+
+\begin{proof}
+Only sufficiency needs proof. A failed $L$ comparison gives a threshold
+$t$ and a finite prefix $X$ of $x$ with
+$\Psi_t(X)>Z=\Psi_t(y)$. In the finite case take $X=x$. By
+Theorem~\ref{thm:gap}(i), for every sufficiently large $k$ some
+$1\le r\le k$ satisfies \eqn{eq:reversegap} with $X$ and every prefix
+of $y$. In particular $F_{k,r}(X)>0$, so
+\[
+ F_{k,r}(y)\le e^{-\eps k}F_{k,r}(X)< F_{k,r}(X)\le F_{k,r}(x).
+\]
+This contradicts the hypothesis, and the equivalence theorem applies.
+\end{proof}
+
+\section{One degree per cutoff}\label{sec:sampling}
+
+Say that $D\subseteq\N_{>0}^2$ has \emph{dense slopes in every tail} if
+for every $0<a<b$ and every $R$ there exists $(k,r)\in D$ such that
+$r\ge R$ and $a<k/r<b$.
+
+\begin{theorem}[Robust sampling]\label{thm:sampling}
+Let $D$ have dense slopes in every tail. For finite nonnegative lists the
+following three conditions are equivalent.
+\begin{enumerate}
+ \item $x\Lle y$.
+ \item $F_{k,r}(x)\le F_{k,r}(y)$ for every $(k,r)\in D$.
+ \item For every $\eps>0$ there is an $R$ such that
+ $F_{k,r}(x)\le e^{\eps k}F_{k,r}(y)$ for all $(k,r)\in D$ with $r\ge R$.
+\end{enumerate}
+For nonnegative sequences, (i) and (ii) are also equivalent.
+\end{theorem}
+
+\begin{proof}
+The forward implications follow from Theorem~\ref{thm:main}.
+If (i) fails for finite lists, apply Theorem~\ref{thm:gap}(ii) with
+$Z=\Psi_t(y)$ at a failed threshold. The open interval it provides
+contains sampled slopes at arbitrarily large cutoffs, contradicting
+(iii). For sequences, take a finite prefix of $x$ as in
+Corollary~\ref{cor:degrees} and use the same interval for all prefixes of
+$y$. Taking the supremum as there contradicts (ii). The converse follows
+from Theorem~\ref{thm:seq}.
+\end{proof}
+
+\begin{corollary}[A universal schedule]\label{cor:schedule}
+For every unbounded set $\mathcal S\subseteq\N_{>0}$ there is an involution
+$f$ of the positive integers such that, simultaneously for all pairs of
+finite nonnegative lists and all pairs of nonnegative sequences,
+\[
+ x\Lle y\quad\Longleftrightarrow\quad
+     F_{f(r),r}(x)\le F_{f(r),r}(y)\quad\text{for every }r\in\mathcal S .
+\]
+The degrees used at distinct cutoffs are distinct. In the finite case
+the robust version in Theorem~\ref{thm:sampling}(iii) holds as well.
+\end{corollary}
+
+\begin{proof}
+Enumerate all triples $(a,b,R)$ with $0<a<b$ rational and $R$ a positive
+integer. At each step let $N$ bound all previously chosen indices. Choose
+$r\in\mathcal S$ with $r>N$, $r\ge R$, $ar>N$, $(b-a)r>1$, and put
+$k=\lfloor ar\rfloor+1$. Then $k>N$ and $ar<k<br$. The pairs have
+disjoint sets of indices. Interchange $k$ and $r$ in each pair and fix
+all remaining integers, including any one-point pair. The resulting
+involution satisfies $f(r)=k$ at each chosen cutoff. By density of the
+rationals the graph restricted to $\mathcal S$ has dense slopes in every
+tail. Apply Theorem~\ref{thm:sampling}.
+\end{proof}
+
+\section{Exactly which tests suffice in fixed dimension?}\label{sec:sharp}
+
+For $D\subseteq\N_{>0}^2$, say that $D$ \emph{determines the order in
+dimension $n$} if comparison on $D$ implies $x\Lle y$ for all nonnegative
+lists of lengths at most $n$. This is equivalent to testing lists of
+length exactly $n$ by zero padding.
+
+\begin{theorem}[Characterization of determining sets]\label{thm:sharp}
+Fix $n\ge3$. A set $D$ determines the order in dimension $n$ if and only
+if it satisfies all three conditions below.
+\begin{enumerate}
+ \item Some $(k,r)\in D$ satisfies $1\le k\le r$.
+ \item For each $0<a<2$ there are pairs $(k,r)\in D$ with arbitrarily
+ large $r$ and $a<k/r\le2$.
+ \item For each $2<a<b\le n$ there are pairs $(k,r)\in D$ with
+ arbitrarily large $r$ and $a<k/r<b$.
+\end{enumerate}
+\end{theorem}
+
+Condition (ii) includes samples exactly at slope two. Sampling arbitrarily
+close to two from above alone does not suffice. The distinction comes
+from vectors with only two positive entries. The theorem concerns the
+whole nonnegative cone, with no normalization of the input vectors.
+
+\subsection{Sufficiency}
+
+For $1\le k\le r$ truncation leaves the degree-$k$ coefficient unchanged
+from that of $\exp(w S(x))$, so
+\begin{equation}\label{eq:mass}
+                         F_{k,r}(x)=S(x)^k/k!.
+\end{equation}
+Thus (i) and the sampled comparisons imply $S(x)\le S(y)$. If $x\Lle y$
+fails, it fails at some $0<t\le x_2$ after sorting $x$ in decreasing order
+and padding it to length $n$. Otherwise the barrier with cut $x_2$ would
+give $x\Lle y$. Hence $\alpha=A_x(t)\ge2$ and $M_r\ge2r$ for every $r$.
+Set $Z=\Psi_t(y)$ and take $Z<Z'<\Psi_t(x)$.
+
+If $\alpha>2$, the interval in \eqn{eq:window} may be chosen with
+$2<a<b<\alpha\le n$, which contradicts (iii) by
+Theorem~\ref{thm:gap}(ii). If $\alpha=2$ then $M_r=2r$ for every $r$
+by \eqn{eq:floor}. Choose $2Z/Z'<a<2$. For a pair as in (ii) take
+$s=\lceil k/2\rceil$. Then $M_{s-1}<k\le M_s$, $s\le r$ and
+$s\ge k/2>ar/2$, so $rZ\le sZ'$. As $r$ becomes arbitrarily large,
+\eqn{eq:transfer} contradicts the sampled comparison. This proves
+sufficiency.
+
+\subsection{A lower bound at a prescribed slope}
+
+For necessity we must keep an infinite family of coefficient tests valid
+after a perturbation. A lower bound on one prescribed coefficient of the
+upper vector will serve this purpose.
+
+\begin{lemma}\label{lem:lower}
+Let $Y$ have $d$ strictly positive entries and no zeros, and let
+$0<l\le U$. For $t\in[l,U]$, $r\ge1$, and $k=rA_Y(t)\in\N$ one has
+\begin{equation}\label{eq:lower}
+  \exp(r\Psi_t(Y)/t)\le (r+1)^{4d} B\,F_{k,r}(Y)(r/t)^k,\qquad
+  B=\prod_i(1+Y_i/l)(1+U/Y_i).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Put $v_i=Y_i/t$ and $q_i=r\min(v_i,1)$. Since $\sum_i q_i=k$, one can
+choose $j_i\in\{\lfloor q_i\rfloor,\lceil q_i\rceil\}$ with sum $k$.
+Indeed start with the floors and round up the required number of
+nonintegral entries. Every $j_i$ lies in $[0,r]$. The term
+$a_j=(rv_i)^j/j!$ is maximal at $m=\lfloor q_i\rfloor$. If $j_i=m+1$,
+then $a_m/a_{m+1}=(m+1)/(rv_i)\le1/v_i\le U/Y_i$. Therefore
+\[
+ e^{r\psi_1(v_i)}\le(r+1)^2T_r(rv_i)
+ \le (r+1)^3(1+U/Y_i)a_{j_i}
+ \le (r+1)^4(1+Y_i/l)(1+U/Y_i)a_{j_i}.
+\]
+Multiply and retain the corresponding summand of $F_{k,r}(Y)(r/t)^k$.
+\end{proof}
+
+\subsection{Pairs with a single contact}
+
+We construct lists $X,Y$ with $p=\#X\le d=\#Y\le n$, all entries
+positive, and with the following properties at a prescribed
+$\alpha\in[2,n)$.
+\begin{align}
+ S(X)&<S(Y),\qquad A_Y(1)=\alpha, \label{eq:contactA}\\
+ \Psi_t(X)&\le\Psi_t(Y) \quad(t>0),\quad
+              \text{with equality exactly at }t=1,\label{eq:contactB}\\
+ F_{k,r}(X)&< F_{k,r}(Y) \quad(r\ge1,\ 1\le k\le pr).\label{eq:contactC}
+\end{align}
+For $2<\alpha<n$ let $m=n-2$, $u=(\alpha-2)/m$ and
+$v=(1+mu)/(m+1)$. Then $0<u<v<1$. Using $u^{[m]}$ to denote $m$
+copies of $u$, take
+\begin{equation}\label{eq:contactpair}
+ X=(2,2,u^{[m]}),\quad W=(4,1,u^{[m]}),\quad Y=(4,v^{[m+1]}).
+\end{equation}
+For $\alpha=2$ take $X=(2,2)$, $W=(4,1)$, $Y=(4,1/2,1/2)$, which
+corresponds to $m=1$, $u=0$, $v=1/2$ after deleting zeros from $X,W$.
+In both cases $S(Y)-S(X)=1$ and $A_Y(1)=1+(m+1)v=\alpha$.
+
+For the first two entries, $\psi_t(4)+\psi_t(1)-2\psi_t(2)=0$ if
+$0<t\le1$. If $1<t\le2$ it is $1-t+t\log t>0$ and for $t\ge2$ it is
+$\psi_t(4)-3$, positive at $2$ and nondecreasing. This proves
+$\Psi_t(X)\le\Psi_t(W)$ with equality exactly for $0<t\le1$.
+Passing from $W$ to $Y$ replaces $1,u,\ldots,u$ by their common mean
+$v$. The function $\psi_t$ is concave in its argument, with derivative
+$1$ below $t$ and $t/u'$ at $u'>t$. Jensen's inequality is strict here
+when $t<1$ since $\psi_t$ is then nonaffine on $[u,1]$ and both endpoints
+have positive weight. For $t\ge1$ it is linear on that interval. This
+proves \eqn{eq:contactB} and gives $W\Fle Y$ by Theorem~\ref{thm:main}.
+
+For the first two factors of $X,W$, the comparison in degree $j$ follows
+by pairing exponents $i$ and $j-i$ in the admissible range
+$0\le i,j-i\le r$. Their factorial denominators coincide, and
+\[
+       4^i+4^{j-i}-2\cdot 2^j=(2^i-2^{j-i})^2 .
+\]
+For $1\le j<2r$ the range contains a pair of unequal exponents, so the
+comparison is strict. Given $1\le k<pr$, take
+$j=\max(1,k-(p-2)r)$. Then $1\le j<2r$ and $0\le k-j\le(p-2)r$.
+The unchanged tail has a positive coefficient in degree $k-j$ since
+each of its factors has all coefficients positive through degree $r$.
+For the empty tail $k-j=0$. Thus $F_{k,r}(X)<F_{k,r}(W)\le F_{k,r}(Y)$.
+
+For $k=pr$ in the interior construction, $p=d=n$ and the top coefficient
+is the $r$th power of the coordinate product divided by $(r!)^n$.
+The product for $X$ equals that for $W$, and strict arithmetic--geometric
+mean on the tail gives a larger product for $Y$. For $\alpha=2$ and
+$k=2r$, the degree-$r$ term in the factor for $4$ times the degree-$r$
+term from the two halves contributes $4^r/(r!)^2=F_{2r,r}(X)$ by
+\eqn{eq:mass}. The two halves also contribute a positive term of degree
+$2r$ with the constant term of the first factor. This proves
+\eqn{eq:contactC} in all cases.
+
+\subsection{Perturbing away from the sampled slopes}
+
+Let $E\subset\R$ be closed and $\alpha\notin E$. Suppose that, for some
+$R_0$, all $(k,r)\in D$ with $r\ge R_0$ and $r\le k\le pr$ have
+$k/r\in E$. We claim that some $\lambda>1$ makes $\lambda X$ and $Y$
+pass all tests in $D$, even though $\lambda X\Lle Y$ fails at $t=1$.
+
+The continuous function $A_Y$ takes the values $d$ and $1$ at the
+endpoints of $[l,U]=[\min_i Y_i,S(Y)]$. Hence for $r\le k\le pr$ we
+may choose $t\in[l,U]$ with $A_Y(t)=k/r$. On the compact subset where
+$A_Y(t)\in E$ the continuous function
+$(\Psi_t(Y)-\Psi_t(X))/t$ has a positive lower bound $\gamma$ by
+\eqn{eq:contactA}--\eqn{eq:contactB}. If the subset is empty the bound
+is vacuous. Using \eqn{eq:eval} and \eqn{eq:lower} at this $t$ gives
+\[
+ F_{k,r}(X)\le (r+1)^{4d} B e^{-\gamma r} F_{k,r}(Y)
+             \le e^{-\gamma k/(2p)}F_{k,r}(Y)
+\]
+for sufficiently large $r$ with $k/r\in E$ in the stated range.
+The cutoff for this estimate depends only on the pair and $E$.
+Since $F_{k,r}(\lambda X)=\lambda^k F_{k,r}(X)$, the comparisons survive
+any $1<\lambda\le e^{\gamma/(2p)}$ in this range. For $k>pr$ the lower
+coefficient is zero. For $k\le r$ use \eqn{eq:mass} and choose $\lambda$
+close enough to one that $\lambda S(X)\le S(Y)$. The remaining sampled
+pairs are finite in number, so by \eqn{eq:contactC} and continuity all
+their comparisons persist for a common $\lambda>1$ sufficiently close
+to one. Strict increase of $\psi_1$ and equality at the contact give the
+claimed failure.
+
+\subsection{Necessity}
+
+If (i) fails, the one-entry list $(1)$ and the empty list pass all sampled
+tests since $k>r$, but their sums are in the wrong order. If (ii) fails
+at $a$, use the pair with $\alpha=2$, $p=2$ and $E=(-\infty,a]$.
+All sufficiently large sampled cutoffs with $r\le k\le2r$ then satisfy
+the hypothesis of the perturbation argument. If (iii) fails on $(a,b)$,
+use any $\alpha\in(a,b)$ and $E=\R\setminus(a,b)$. The same perturbation
+again contradicts determination. This proves Theorem~\ref{thm:sharp}.
+
+\section{Maximum occupancy in independent sampling}\label{sec:prob}
+
+For a probability vector $p$ on $n$ letters, let $L_k(p)$ be the largest
+number of occurrences of any letter in $k$ independent draws with law $p$.
+Equivalently it is the maximum load in $n$ boxes after $k$ independent
+placements. For $k=0$ use $L_0=0$. Extracting coefficients to compute
+multinomial probabilities is classical. For the general Poissonization
+identity see \cite[pp.~2--3]{DG}. Here we use the coefficients to
+compare two laws simultaneously at every sample size and capacity.
+
+\begin{proposition}\label{prop:prob}
+For probability vectors $p,q$, the relation $p\Lle q$ holds if and only if
+\begin{equation}\label{eq:cdf}
+       \Pr\{L_k(p)\le r\}\le\Pr\{L_k(q)\le r\}
+                         \qquad(k,r\in\N).
+\end{equation}
+Equivalently, $L_k(q)$ is stochastically smaller than or equal to
+$L_k(p)$ at every sample size. It suffices that this stochastic comparison
+hold at arbitrarily large sample sizes. Alternatively, given any unbounded
+set $\mathcal S$ of positive capacities, it suffices to test
+\eqn{eq:cdf} only at $(k,r)=(f(r),r)$ for $r\in\mathcal S$, with the
+same dimension-independent $f$ as in Corollary~\ref{cor:schedule}.
+\end{proposition}
+
+\begin{proof}
+More generally, assign a capacity $c_i\in\N$ to each letter. Group the
+words with each letter count at most $c_i$ by their count vector $j$.
+There are $k!/\prod_i j_i!$ words with those counts. Thus their total
+weight for arbitrary real weights $p_i$ is
+\[
+ \sum_{\substack{\sum_i j_i=k\\0\le j_i\le c_i}}
+         \frac{k!}{\prod_i j_i!}\prod_i p_i^{j_i}
+       = k!\,[w^k]\prod_i T_{c_i}(p_iw).
+\]
+For probability vectors and common capacity $r$ this is
+$\Pr\{L_k(p)\le r\}=k!F_{k,r}(p)$. The tests with $k=0$ or $r=0$ are
+automatic. Theorem~\ref{thm:main} and
+Corollaries~\ref{cor:degrees} and~\ref{cor:schedule} give the assertions.
+\end{proof}
+
+If \eqn{eq:cdf} fails anywhere, Theorem~\ref{thm:gap}(ii) in particular
+gives $0<a<b\le n$, $\eps>0$ and $R$ such that
+\[
+ e^{\eps k}\Pr\{L_k(q)\le r\}<\Pr\{L_k(p)\le r\}
+       \qquad (r\ge R,\ a<k/r<b).
+\]
+The common factor $k!$ cancels.
+
+\section{Determining sets on the probability simplex}\label{sec:probsharp}
+
+The perturbations used for necessity in Theorem~\ref{thm:sharp} change
+the total mass. On a simplex the tests with $k\le r$ give equalities
+by \eqn{eq:mass}. An additional argument is needed to see which of the
+remaining tests force a comparison of the largest entries.
+
+\begin{theorem}[Probability vectors]\label{thm:probsharp}
+Let $n\ge4$ and $D\subseteq\N_{>0}^2$. The implication from comparison
+on $D$ to $x\Lle y$ holds for all probability vectors $x,y$ of length
+$n$ if and only if the following three conditions hold.
+\begin{enumerate}[label=\textup{(\Alph*)}]
+ \item There are pairs $(k,r)\in D$ with arbitrarily large $r$ and
+ $r<k\le2r$.
+ \item For each $0<a<3$ there are pairs $(k,r)\in D$ with arbitrarily
+ large $r$ and $a<k/r\le3$.
+ \item For each $3<a<b\le n$ there are pairs $(k,r)\in D$ with
+ arbitrarily large $r$ and $a<k/r<b$.
+\end{enumerate}
+Equivalently, these are exactly the sets of sample sizes and capacities
+that determine all maximum-load comparisons \eqn{eq:cdf} on $n$ letters.
+\end{theorem}
+
+Throughout this section we may also use nonnegative lists of the same
+positive mass $S$ with at most $n$ entries. Append zeros and divide both
+lists by $S$. This preserves every comparison since $F_{k,r}$ is homogeneous
+of degree $k$ and $\psi_{\lambda t}(\lambda u)=\lambda\psi_t(u)$.
+
+\subsection{Recovering the largest coordinate}
+
+Write $b_k(j,p)=\binom{k}{j}p^j(1-p)^{k-j}$ and let $B_k(p)$ denote a
+binomial random variable with parameters $k,p$. For $0<p<q<1$,
+\begin{equation}\label{eq:likelihood}
+ \frac{1}{k}\log\frac{b_k(j,q)}{b_k(j,p)}
+  =\ell_{j/k}(p,q),\qquad
+ \ell_\theta(p,q)=\theta\log\frac qp+
+                 (1-\theta)\log\frac{1-q}{1-p}.
+\end{equation}
+The function $\ell_\theta$ is increasing in $\theta$, and
+$\partial_q\ell_\theta(p,q)=(\theta-q)/(q(1-q))$. Starting at $q=p$
+we deduce
+\begin{equation}\label{eq:tailsign}
+ \ell_\theta(p,q)\ge\ell_q(p,q)>0\quad(\theta\ge q),\qquad
+ \ell_\theta(p,q)\le\ell_p(p,q)<0\quad(\theta\le p).
+\end{equation}
+Binomial upper tails are nondecreasing in the success probability, by
+using the same independent uniform draws for each parameter.
+
+\begin{lemma}\label{lem:low}
+Suppose $X,Y$ are probability vectors of length at most $n$ with
+$\max X\le p<q\le\max Y$ and $0<p<q<1$. For all sufficiently large $r$
+and all $k>r$ with $r/k\ge q$ one has
+$F_{k,r}(Y)<F_{k,r}(X)$. The cutoff depends only on $p,q,n$.
+\end{lemma}
+
+\begin{proof}
+For $j>r$ we have $j/k\ge q$. By \eqn{eq:likelihood}--\eqn{eq:tailsign}
+every corresponding binomial mass at $q$ exceeds its value at $p$ by a
+factor at least $e^{k\ell_q(p,q)}$, eventually greater than $n$.
+Summing these terms, then using the largest box for $Y$ and a union
+bound for $X$, gives
+\[
+ \Pr\{L_k(Y)>r\}
+ \ge\Pr\{B_k(q)>r\}
+ >n\Pr\{B_k(p)>r\}
+ \ge\Pr\{L_k(X)>r\}.
+\]
+The binomial tail at $p$ is positive as $k>r$. Proposition~\ref{prop:prob}
+and its coefficient identity give the conclusion for this pair $(k,r)$.
+\end{proof}
+
+Suppose now $\max x=p<\max y$ for two probability vectors, and choose
+$p<c<q<\max y$. We show that $F_{k,r}(x)>F_{k,r}(y)$ for all sufficiently
+large $r$ and all $r<k\le2r$. If $r/k\ge c$ this is
+Lemma~\ref{lem:low} with parameters $p,c$. Otherwise $1/2\le r/k<c$.
+The barrier with cut zero and upper bound $\max x$ gives
+$(c,1-c)\Lle x$, since only the second entry can lie in $(0,\max x)$.
+The event of $r$ occurrences of the first letter in this two-letter
+experiment is admissible since $k-r\le r$. Thus
+\[
+     k! F_{k,r}(x)\ge k! F_{k,r}(c,1-c)\ge b_k(r,c).
+\]
+On the other hand, by applying the capacity constraint to a largest box
+of $y$ alone and using \eqn{eq:tailsign} for $j\le r$,
+\[
+   k!F_{k,r}(y)\le\sum_{j=0}^r b_k(j,q)
+     \le e^{k\ell_c(c,q)}\sum_{j=0}^r b_k(j,c)
+     \le (r+1)e^{k\ell_c(c,q)}b_k(r,c).
+\]
+For the last inequality, the ratios of consecutive masses at $c$ are
+at least one up to $r$ since $r<kc$. The factor on the right tends to
+zero uniformly for $k>r$. This proves that (A) and the sampled inequalities
+force $\max x\ge\max y$.
+
+\subsection{Sufficiency of the three conditions}
+
+Sort $x$ in decreasing order. If a threshold comparison fails, one fails
+at $0<t\le x_3$. Otherwise Lemma~\ref{lem:barrier} with cut $x_3$ and
+upper bound $\max y$ would apply, since $x_1\ge\max y$ leaves only $x_2$
+in the open interval as a possibility. Thus $A_x(t)\ge3$ and $M_r\ge3r$.
+If $A_x(t)>3$, Theorem~\ref{thm:gap}(ii) supplies an interval strictly
+above three, contradicting (C). If $A_x(t)=3$, then $M_r=3r$. With
+$Z=\Psi_t(y)<Z'<\Psi_t(x)$ take $3Z/Z'<a<3$. For samples as in (B),
+$s=\lceil k/3\rceil$ satisfies $M_{s-1}<k\le M_s$, $s\le r$ and
+$sZ'\ge rZ$. Thus \eqn{eq:transfer} again contradicts the sampled
+comparison for large $r$.
+
+\subsection{Why condition (A) is necessary}
+
+Use $X=(2,1)$ and $Y=(2,1/2,1/2)$. For $r<k\le2r$ the comparison is
+strict. Indeed, in the tail $T_r(w)\le T_r(w/2)^2$ coefficientwise,
+with equality through degree $r$ by \eqn{eq:mass} and strict inequality
+from $r+1$ to $2r$. Multiplying by $T_r(2w)$ preserves strictness there.
+If (A) fails only finitely many such pairs are sampled. Replace $X$ by
+$(2-\delta,1+\delta)$ for a sufficiently small $0<\delta<1/2$ to preserve
+all of them. The remaining tests are automatic by equal mass for $k\le r$
+or by vanishing of the lower coefficient for $k>2r$. Yet the maximum of
+the new lower vector is smaller than $\max Y$. A threshold between the
+two maxima violates the order.
+
+\subsection{Equal-mass pairs with a prescribed contact}
+
+For $3<\alpha<n$ set $m=n-3$, $u=(\alpha-3)/m$ and
+$v=(1+mu)/(m+1)$. Then $0<u<v<1$. Take
+\begin{equation}\label{eq:probpair}
+ X=(10,2,2,u^{[m]}),\quad W=(8,5,1,u^{[m]}),\quad
+ Y=(8,5,v^{[m+1]}).
+\end{equation}
+For $\alpha=3$ take $m=1$, $u=0$, $v=1/2$ and delete the zero in $X,W$.
+In both cases the common sum is $S=14+mu$, the upper vector $Y$ is
+positive, and $A_Y(1)=\alpha$. Write $p=\#X$, $d=\#Y$ so $p\le d\le n$.
+
+The difference $\Psi_t(W)-\Psi_t(X)$ depends only on the leading
+triples. It is zero for $t\le1$ by equality of products and for $t\ge10$
+by equality of sums. It equals $1-t+t\log t>0$ for $1<t\le2$. Its
+derivative on $[2,5]$ is $\log(4/t)$, so its minimum there occurs at
+an endpoint. On $[5,8]$ the derivative is $\log(8/10)<0$, and on
+$(8,10)$ it is $-\log(10/t)<0$. The value at $5$ is therefore positive,
+proving strict positivity throughout $(1,10)$. As in the construction
+\eqn{eq:contactpair}, averaging the tail $(1,u^{[m]})$ strictly increases
+the threshold sum for $t<1$ and preserves it for $t\ge1$. Thus
+\begin{equation}\label{eq:probgap}
+   \Psi_1(X)=\Psi_1(Y),\qquad
+   \Psi_t(X)<\Psi_t(Y)\qquad(0<t<10,\ t\ne1).
+\end{equation}
+
+We also have
+\begin{equation}\label{eq:probstrict}
+           F_{k,r}(X)<F_{k,r}(Y)\qquad (r<k\le pr).
+\end{equation}
+Indeed $X\Fle W$ by Theorem~\ref{thm:main}. Balance the tail of $W$
+continuously by replacing it with
+$(1-ms,(u+s)^{[m]})$, $0\le s\le v-u$, retaining a possible initial
+zero. At every interior time $0<u+s<1-ms$, the velocity is a sum of
+$m$ directions II. For a pair $0<a<b$, its derivative in direction II
+is strictly positive in each degree $r<j\le2r$ since its degree-$j$
+coefficient is
+\[
+             \frac{b^ra^{j-r-1}-a^rb^{j-r-1}}{r!\,(j-r-1)!}>0 .
+\]
+For $j=\min(k,2r)$, the remaining $d-2$ positive entries have a positive
+coefficient in degree $k-j\le(d-2)r$. Hence the derivative of the full
+degree-$k$ coefficient is positive throughout the open deformation
+interval. This proves \eqn{eq:probstrict}.
+
+\subsection{A perturbation preserving the sum}
+
+Replace the entries $10,2$ of $X$ by $10-\delta,2+\delta$ and call the
+result $X_\delta$, where $0<\delta<1/2$. The product of this pair
+strictly increases, so $\Psi_1(X_\delta)>\Psi_1(Y)$ by \eqn{eq:probgap}.
+As before let $E\subset\R$ be closed with $\alpha\notin E$. Suppose that
+all sufficiently large sampled cutoffs with $r<k\le pr$ have $k/r\in E$.
+We show that $\delta$ can be chosen so that all sampled comparisons hold.
+
+For $1<k/r\le S/9$, use Lemma~\ref{lem:low} with $Y/S$ as its first
+vector, $X_\delta/S$ as its second, and parameters $8/S$, $9/S$.
+Indeed $\max Y=8$, $\max X_\delta>9$, and $r/k\ge9/S$.
+This gives $F_{k,r}(X_\delta)<F_{k,r}(Y)$ for all sufficiently large $r$
+in this range, uniformly in $\delta$.
+
+For $S/9\le k/r\le p$, the function $A_Y$ attains $k/r$ at some
+$t\in[\min_iY_i,9]$, since $A_Y(9)=S/9$. The compact subset where
+$A_Y(t)\in E$ excludes $t=1$, so \eqn{eq:probgap} gives a uniform
+positive lower bound for $(\Psi_t(Y)-\Psi_t(X))/t$ there. As in
+Section~\ref{sec:sharp}, combining \eqn{eq:lower} and \eqn{eq:eval}
+gives $F_{k,r}(X)\le e^{-\eps k}F_{k,r}(Y)$ for some $\eps>0$ and
+all sufficiently large sampled cutoffs in this range. Since each monomial
+is nonnegative and has degree $k$,
+\[
+                 F_{k,r}(X_\delta)\le(1+\delta/2)^k F_{k,r}(X).
+\]
+Choose $\delta$ with $1+\delta/2<e^\eps$. The tests with $k\le r$ or
+$k>pr$ are automatic. By \eqn{eq:probstrict} we can decrease $\delta$
+further to preserve the finitely many remaining tests.
+
+If (B) fails at $a$, choose the boundary construction with $\alpha=3$,
+$p=3$ and $E=(-\infty,a]$. If (C) fails on $(a,b)$, choose any
+$\alpha\in(a,b)$ and $E=\R\setminus(a,b)$. Each choice gives the
+hypotheses just used, so $X_\delta/S,Y/S$, padded if needed, disprove
+determination. This proves Theorem~\ref{thm:probsharp}.
+
+\appendix
+\section{Determining sets in the remaining dimensions}\label{sec:small}
+
+In the top degree of an $n$-vector,
+\begin{equation}\label{eq:top}
+          F_{nr,r}(x)=\frac{(\prod_i x_i)^r}{(r!)^n}.
+\end{equation}
+In particular one sample at slope $n$ suffices to compare the products.
+This explains the exceptions below. For $d=2,3$ let $\mathcal T_d$
+denote the following alternative. Either $D$ contains some $(dr,r)$,
+or for every $0<a<d$ there are pairs $(k,r)\in D$ with arbitrarily
+large $r$ and $a<k/r\le d$. When an exact sample is present it need
+occur only once.
+
+\subsection{Nonnegative lists}
+
+For length two the determining sets are precisely those satisfying
+Theorem~\ref{thm:sharp}(i) and $\mathcal T_2$. For length one, condition
+(i) alone is necessary and sufficient. The empty list requires no tests.
+
+For length one use \eqn{eq:mass} and the vanishing of coefficients in
+degrees above $r$. For length two, if the second alternative in
+$\mathcal T_2$ holds, the sufficiency argument of Theorem~\ref{thm:sharp}
+applies with no interior interval to consider. In the other case we have
+both sum and product comparison. For $0<t\le\min x$ the inequality
+$\psi_t(u)\ge t(1+\log(u/t))$ for $u>0$ gives $\Psi_t(x)\le\Psi_t(y)$
+from the products, as in the equal-sum triple case. If $\min x=0$ this
+range is empty. Apply the barrier with cut $\min x$, since at most one
+entry is above the cut.
+
+Necessity of the mass test follows from length one. If $\mathcal T_2$
+fails, take $X=(2,2)$ and $Y=(4,1)$. As in \eqn{eq:contactpair},
+$S(X)<S(Y)$, $\Psi_t(X)=\Psi_t(Y)$ for $0<t\le1$ and
+$\Psi_t(X)<\Psi_t(Y)$ for $t>1$. The paired-exponent argument gives
+strict coefficient comparisons for $1\le k<2r$. No sample has $k=2r$,
+and for some $a<2$ all sufficiently large sampled cutoffs with $k<2r$
+satisfy $k/r\le a$. On the compact subset of $[1,5]$ with $A_Y(t)\le a$
+we have $t>1$. The perturbation argument of Section~\ref{sec:sharp}
+therefore applies, since the only missing strict coefficient inequality
+in the range $1\le k\le 2r$ is never tested. Scaling $X$ up slightly
+violates the threshold comparison at $1$ while retaining all tests in $D$.
+
+\subsection{Probability vectors}
+
+For length three the determining sets are precisely those satisfying
+Theorem~\ref{thm:probsharp}(A) and $\mathcal T_3$. For length two it
+suffices and is necessary to have at least one pair with $r<k\le2r$.
+The unique length-one probability vector requires no tests.
+
+For length two the only comparisons that can distinguish the vectors
+have $r<k\le2r$. On sorted probability pairs $(1-u,u)$ with
+$0\le u\le1/2$ each such coefficient is strictly increasing in $u$.
+Indeed the derivative in direction II is strictly positive for
+$0<u<1/2$, as in the proof of \eqn{eq:probstrict}. Thus a single such
+test determines all of them.
+
+For length three condition (A) is necessary by the example in
+Section~\ref{sec:probsharp} and forces the maximum comparison. When
+$\mathcal T_3$ holds by a single top coefficient, \eqn{eq:top} gives the
+product comparison. The two-score criterion for equal-sum triples in
+Section~\ref{sec:dimension} then applies. Under the second alternative
+in $\mathcal T_3$ the sufficiency proof of Theorem~\ref{thm:probsharp}
+works unchanged since (C) is vacuous.
+
+Finally suppose $\mathcal T_3$ fails. Take
+$X=(10,2,2)$ and $Y=(8,5,1)$. The computation for the leading triples
+of \eqn{eq:probpair} gives strict threshold comparison on $(1,10)$
+and equality at $1$. We need strict coefficient comparison for
+$r<k<3r$. Move from $X$ to $Y$ by taking $A=2-s$, $0\le s\le1$, and
+the ordered roots $B<C$ given by
+\[
+                          B+C=14-A,\qquad BC=40/A.
+\]
+The discriminant $(14-A)^2-160/A$ is at least $9$ on $[1,2]$ since its
+derivative in $A$ is $2(A-14)+160/A^2>0$. Formula \eqn{eq:speed} with
+$m=1$ shows $B'>0$ since $C\ge(14-A)/2>A$. Thus $0<A<B<C$ for
+$0<s<1$. The velocity is a positive multiple of IV. For
+$r<k<3r$ there are integers $0\le i<j\le r$ with $i+j=k-r$,
+for instance $j=\min(r,k-r)$ and $i=k-r-j$. Their determinant in the
+proof of Lemma~\ref{lem:moves} is strictly positive by strict convexity
+since $r+1>j$. The coefficient derivative is therefore strictly positive.
+
+By failure of $\mathcal T_3$, no top coefficient is sampled and for some
+$a<3$ all sufficiently large sampled cutoffs with $k<3r$ have $k/r\le a$.
+On $[\min Y,9]=[1,9]$, the constraint $A_Y(t)\le a$ excludes $1$.
+The sum-preserving perturbation of Section~\ref{sec:probsharp} now applies
+to $X,Y$. Its low-slope estimate is unchanged, the remaining compact set
+lies in the strict interval $(1,10)$, and the preceding derivative
+argument handles all remaining finite tests with $r<k<3r$. Dividing by
+$14$ produces the required probability vectors.
+
+\subsection{Summary by dimension}
+
+Here is a common formulation for all dimensions. The pairs in this
+table belong to $D\subseteq\N_{>0}^2$. Write $M$ for the presence of
+a pair with $k\le r$, and $B$ for the presence of a pair with
+$r<k\le2r$. Write $B_\infty$ if the latter occur with arbitrarily
+large $r$. We also use the following conditions.
+\begin{itemize}[topsep=4pt,itemsep=2pt,parsep=1pt,leftmargin=2em]
+\item $H_d$ requires, for every $0<a<d$, arbitrarily large $r$ with
+$a<k/r\le d$.
+\item $O_{d,n}$ requires, for every $d<a<b\le n$, arbitrarily large
+$r$ with $a<k/r<b$.
+\item $\mathcal T_d$ allows either $H_d$ or a single sample with $k=dr$.
+\end{itemize}
+In each row all the indicated conditions are required, and together
+they suffice.
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Length $n$}&\textbf{Nonnegative vectors}&\textbf{Probability vectors}\\
+\midrule
+$1$ & $M$ & No tests\\
+$2$ & $M,\ \mathcal T_2$ & $B$\\
+$3$ & $M,\ H_2,\ O_{2,3}$ & $B_\infty,\ \mathcal T_3$\\
+$n\ge4$ & $M,\ H_2,\ O_{2,n}$ & $B_\infty,\ H_3,\ O_{3,n}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example, testing $k=r+1$ at unbounded cutoffs and testing $(k,r)=(3,1)$
+once suffices for probability triples. The first group detects the
+largest coordinate, and the last test compares the products.
+For four probabilities the same tests fail even if all pairs with
+$3<k/r<4$ are added. Indeed, $H_3$ still fails.
+
+\section{Formal verification}\label{sec:lean}
+
+The accompanying Lean~4 development uses Mathlib. The public results below
+are in the namespace \lean{KL}. The list formulation allows different
+lengths, while \lean{klemes_equivalence} expands the comparison on
+$\operatorname{Fin}(n)$ directly in terms of sums and polynomial
+coefficients. The statement \lean{klemes_original} uses the integrals
+in \eqn{eq:integral} on one side and the explicit sum in \eqn{eq:multi}
+on the other. With the Mathlib convention $\log 0=0$, the expression
+$\min(u,t)+t\max(\log(u/t),0)$ agrees with \eqn{eq:psi} also at zero.
+For infinite sequences the formal statements say that every real upper
+bound for the prefix quantities of $y$ bounds those of $x$. This is
+equivalent to comparison of their extended nonnegative suprema.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}p{0.57\linewidth}@{}}
+\toprule
+\textbf{Result}&\textbf{Lean declarations in \lean{KL}}\\
+\midrule
+Equivalence, Theorem~\ref{thm:main}
+  &\lean{klemes_equivalence}, \lean{klemes_explicit}, \lean{L_iff_FOrder}\\
+Minimality, Theorem~\ref{thm:minimal}
+  &\lean{RespectsMoves.of_L}, \lean{generated_order}\\
+Admissible preorders
+  &\lean{L_respects_moves}, \lean{F_respects_moves}, \lean{Kernel.respects}\\
+Integral formulation, Corollary~\ref{cor:int}
+  &\lean{integral_iff_L}, \lean{klemes_original}\\
+Barrier and extremum
+  &\lean{barrier}, \lean{optimal_exists}, \lean{Optimal.contains_max}\\
+First-moment bounds
+  &\lean{exp_P_bounds}, \lean{normalizedLog_tendsto}\\
+Finite test, Theorem~\ref{thm:finite}
+  &\lean{Cell.L_iff_test}, \lean{Rational.check_iff_FOrder}\\
+Fixed scores, Theorem~\ref{thm:scores}
+  &\lean{no_finite_scores_strict}, \lean{no_finite_prob_scores_strict}\\
+Equal sums in dimension three
+  &\lean{L_triple_same_sum}\\
+Sequences, Theorem~\ref{thm:seq}
+  &\lean{InfL_iff_InfF}\\
+Separation, Theorem~\ref{thm:gap}
+  &\lean{uniform_exponential_gap}, \lean{uniform_window}\\
+Sparse degrees
+  &\lean{sparse_iff}, \lean{inf_sparse_iff}\\
+Sampling and schedules
+  &\lean{robust_sampling}, \lean{inf_sample_iff}, \lean{one_coefficient_per_cutoff}\\
+Prescribed slope and contact
+  &\lean{lower_cost}, \lean{Touch.off_contact}, \lean{interior_touch}, \lean{boundary_touch}\\
+Determining sets
+  &\lean{sharp_sampling}, \lean{exact_sampling_criterion}\\
+Maximum occupancy
+  &\lean{boundedWords_eq}, \lean{maxLoad_order_iff}, \lean{occupancy_sparse}, \lean{occupancy_window}, \lean{occupancy_schedule}\\
+Probability simplex
+  &\lean{sharp_equal_sampling}, \lean{exact_probability_criterion}\\
+Small dimensions
+  &\lean{sharp_sampling_one}, \lean{sharp_sampling_two}, \lean{probability_sampling_two}, \lean{probability_sampling_three}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The formalization verifies mathematical statements. Some elementary
+arguments above use shorter equivalent calculations. For example, the
+word identity is proved formally by splitting off one letter and
+differentiating a polynomial. The rational procedure
+\lean{KL.Rational.guarded} rejects negative coordinates and otherwise
+returns the Boolean result of the exact test. The Lean kernel can check
+the example following Theorem~\ref{thm:finite} by rational arithmetic.
+
+\begin{thebibliography}{9}
+\bibitem{K08}
+I.~\Klemes, \emph{Symmetric polynomials, $p$-norm inequalities, and
+certain functionals related to majorization}, preprint (2008),
+\href{https://arxiv.org/abs/0806.2686}{arXiv:0806.2686}.
+See \href{https://arxiv.org/pdf/0806.2686\#page=3}{p.~3} and
+\href{https://arxiv.org/pdf/0806.2686\#page=35}{pp.~35--39} for the
+converse, the path question and the discussion of finite tests.
+
+\bibitem{K11}
+I.~\Klemes, \emph{Symmetric polynomials and $\ell^p$ inequalities for
+certain intervals of $p$},
+\href{https://www.math.uh.edu/~hjm/Vol37-1.html}{Houston J. Math.
+\textbf{37} (2011), no.~1, 285--295}.
+See \href{https://arxiv.org/pdf/1002.3938v2\#page=18}{arXiv:1002.3938v2,
+p.~18} for the discussion following (14).
+
+\bibitem{HBG}
+P.~Hack, D.~A.~Braun and S.~Gottwald,
+\emph{Representing preorders with injective monotones},
+\href{https://doi.org/10.1007/s11238-021-09861-w}{Theory Decis.
+\textbf{93} (2022), 663--690}.
+
+\bibitem{DG}
+A.~DasGupta, \emph{Exact tail probabilities and percentiles of the
+multinomial maximum}, \href{https://www.stat.purdue.edu/~dasgupta/mult.pdf}{technical
+report, Purdue University}. See the general coefficient formula at the
+start of p.~3.
+\end{thebibliography}
+\end{document}

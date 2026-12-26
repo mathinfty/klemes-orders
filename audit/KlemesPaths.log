@@ -1,0 +1,104 @@
+Lean (version 4.24.0, x86_64-unknown-linux-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+Mathlib f897ebcf72cd16f89ab4577d0c826cd14afaafc7
+Command: lean -j2 -t0 KlemesPaths.lean
+Source SHA256: 9f4c9ac55a5a8b87e8144e8f57e00b54e6d7f9cae7eb1e748af59035656f7d4a
+Source: 6922 lines; 36 direct Mathlib imports
+
+'KL.barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.optimal_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.flow2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.flow3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Optimal.contains_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.order1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.order2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.order3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.order4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.RespectsMoves.of_L' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.FOrder_of_L' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.exp_P_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.limit_P' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.L_of_FOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
+KL.klemes_equivalence {n : ℕ} (x y : Fin n → ℝ) (hx : ∀ (i : Fin n), 0 ≤ x i) (hy : ∀ (i : Fin n), 0 ≤ y i) :
+  (∀ (t : ℝ),
+      0 < t →
+        ∑ i, (min (x i) t + t * max (Real.log (x i / t)) 0) ≤ ∑ i, (min (y i) t + t * max (Real.log (y i / t)) 0)) ↔
+    ∀ (k r : ℕ),
+      1 ≤ k →
+        1 ≤ r →
+          (∏ i, ∑ j ∈ Finset.range (r + 1), Polynomial.C (x i ^ j / ↑j.factorial) * Polynomial.X ^ j).coeff k ≤
+            (∏ i, ∑ j ∈ Finset.range (r + 1), Polynomial.C (y i ^ j / ↑j.factorial) * Polynomial.X ^ j).coeff k
+'KL.L_iff_FOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.klemes_equivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.generated_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.InfL_of_InfF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.separation_cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.eval_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Segment.spans_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.L_between' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.firstRank_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.sorted_vector' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.compact_rank_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.continuous_path_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.continuous_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.area_high' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.area_diff_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.second_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.cubic_rank_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.quadRank_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.holder_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Cell.G_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Cell.G_deriv_continuousOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Cell.cell_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Cell.L_iff_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Cell.FOrder_iff_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.L_triple_same_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.L_small_same_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.rank_exponent_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Sharp.Regular.low_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Sharp.Regular.high_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Sharp.row_vectors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Sharp.row_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Sharp.c_asym' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Sharp.q_asym' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Sharp.asymptotic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Sharp.choose_k' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Sharp.choose_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Sharp.lam_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.cubic_counterexample_equal_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.cubic_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.optimal_cubic_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.cubic_firstRank_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.mode_term' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.mode_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.F_mono_r' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.slope_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.small_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.InfF_of_InfL' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.InfL_iff_InfF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.exponential_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.sparse_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.inf_sparse_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.uniform_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.window_of_not_L' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.exists_involutive_schedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.exists_schedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.robust_sampling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.sample_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.inf_sample_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.one_coefficient_per_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.boundedWords_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.occupancy_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.maxLoad_order_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.occupancy_sparse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.occupancy_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.occupancy_schedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Touch.small_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.scale_F' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.product_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.product_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.optimal_product_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Lean exit code: 0
+Distinct axiom reports: 84
+Wall time in seconds: 263.91
+PASS

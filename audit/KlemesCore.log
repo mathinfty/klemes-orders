@@ -1,0 +1,58 @@
+Lean (version 4.24.0, x86_64-unknown-linux-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+Mathlib f897ebcf72cd16f89ab4577d0c826cd14afaafc7
+Command: lean -j2 -t0 KlemesCore.lean
+Source SHA256: b99fdb2497e926ec6b1fa2a1246bc9493ee1661cf714e70c8c92bb10a314e104
+Source: 2656 lines; 25 direct Mathlib imports
+
+'KL.Kernel.continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Kernel.deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.min_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.primitive_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Kernel.respects' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.optimal_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.flow2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.flow3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Optimal.contains_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.order1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.order2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.order3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.order4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.RespectsMoves.of_L' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.FOrder_of_L' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.exp_P_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.limit_P' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.L_of_FOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
+KL.klemes_equivalence {n : ℕ} (x y : Fin n → ℝ) (hx : ∀ (i : Fin n), 0 ≤ x i) (hy : ∀ (i : Fin n), 0 ≤ y i) :
+  (∀ (t : ℝ),
+      0 < t →
+        ∑ i, (min (x i) t + t * max (Real.log (x i / t)) 0) ≤ ∑ i, (min (y i) t + t * max (Real.log (y i / t)) 0)) ↔
+    ∀ (k r : ℕ),
+      1 ≤ k →
+        1 ≤ r →
+          (∏ i, ∑ j ∈ Finset.range (r + 1), Polynomial.C (x i ^ j / ↑j.factorial) * Polynomial.X ^ j).coeff k ≤
+            (∏ i, ∑ j ∈ Finset.range (r + 1), Polynomial.C (y i ^ j / ↑j.factorial) * Polynomial.X ^ j).coeff k
+'KL.L_iff_FOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.klemes_equivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.generated_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.F_multiindex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.klemes_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+KL.klemes_original {n : ℕ} (x y : Fin n → ℝ) (hx : ∀ (i : Fin n), 0 ≤ x i) (hy : ∀ (i : Fin n), 0 ≤ y i) :
+  (∀ (φ : ℝ → ℝ),
+      (∀ (s : ℝ), 0 ≤ s → 0 ≤ φ s) →
+        MonotoneOn φ (Set.Ici 0) →
+          ConcaveOn ℝ (Set.Ici 0) φ →
+            (∀ (s : ℝ), 0 ≤ s → IntervalIntegrable (fun u => φ u / u) MeasureTheory.volume 0 s) →
+              ∑ i, ∫ (u : ℝ) in 0..x i, φ u / u ≤ ∑ i, ∫ (u : ℝ) in 0..y i, φ u / u) ↔
+    ∀ (k r : ℕ),
+      1 ≤ k →
+        1 ≤ r →
+          ∑ j with ∑ i, ↑(j i) = k, ∏ i, x i ^ ↑(j i) / ↑(↑(j i)).factorial ≤
+            ∑ j with ∑ i, ↑(j i) = k, ∏ i, y i ^ ↑(j i) / ↑(↑(j i)).factorial
+'KL.integral_iff_L' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.klemes_original' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Lean exit code: 0
+Distinct axiom reports: 26
+Wall time in seconds: 84.42
+PASS
