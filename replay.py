@@ -1,0 +1,66 @@
+"""Compile a fresh module and send all its declarations through Lean.Environment.replay."""
+import argparse
+import hashlib
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from verify import ALLOWED, MATHLIB, ROOT, check_env
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def replay(name, env, command, version, jobs, out):
+    source = ROOT / "lean" / (name + ".lean")
+    program = ROOT / "check" / "Replay.lean"
+    source_hash, program_hash = digest(source), digest(program)
+    compiled = (ROOT / "audit" / (name + ".log")).read_text(encoding="utf8")
+    if source_hash not in compiled or not compiled.rstrip().endswith("PASS"):
+        raise RuntimeError(f"Run verify.py on {name} first")
+    print(f"Compiling {name} ...", flush=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        module = Path(tmp).resolve() / (name + ".olean")
+        opts = dict(cwd=source.parent, env=env, text=True, encoding="utf8",
+                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        build = subprocess.run(command + [f"-j{jobs}", "-t0", "-o", str(module), source.name], **opts)
+        if build.returncode or re.search(r"warning:|error:|sorryAx|^panic",build.stdout,re.M):
+            raise RuntimeError(build.stdout[-3000:])
+        print(f"Replaying {name} ...", flush=True)
+        run = subprocess.run(command + ["-t0", "--run", str(program), str(module)], **opts)
+        result = run.stdout.strip()
+        print(result, flush=True)
+        if run.returncode or not result.endswith("\nPASS"):
+            raise RuntimeError(f"Kernel replay failed for {name}")
+        dependencies = re.search(r"^Transitive axioms: \[([^\]]*)\]$", result, re.M)
+        if not dependencies or not {s.strip() for s in dependencies[1].split(",")} <= ALLOWED:
+            raise RuntimeError(f"Unexpected dependencies in {name}")
+    if source_hash != digest(source) or program_hash != digest(program):
+        raise RuntimeError("Source or replay program changed during the check")
+    out.mkdir(parents=True, exist_ok=True)
+    report = (f"{version}\nMathlib {MATHLIB}\nSource: {name}.lean\n"
+              f"Source SHA256: {source_hash}\nReplay.lean SHA256: {program_hash}\n"
+              f"Fresh compilation at trust level 0: PASS\n{result}\n")
+    (out / (name + ".replay.log")).write_text(report, encoding="utf8", newline="\n")
+
+
+def main():
+    names = sorted(p.stem for p in (ROOT / "lean").glob("Klemes*.lean"))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("files", nargs="*", metavar="MODULE", help="Omit to replay every file.")
+    parser.add_argument("--cache", type=Path)
+    parser.add_argument("--jobs", type=int, default=2)
+    parser.add_argument("--out", type=Path, default=ROOT / "audit")
+    args = parser.parse_args()
+    if set(args.files) - set(names):
+        parser.error(f"Expected names chosen from {names}")
+    env, command, version = check_env(args.cache)
+    for name in args.files or names:
+        replay(name, env, command, version, args.jobs, args.out)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

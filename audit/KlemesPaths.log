@@ -1,8 +1,8 @@
 Lean (version 4.24.0, x86_64-unknown-linux-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
 Mathlib f897ebcf72cd16f89ab4577d0c826cd14afaafc7
-Command: lean -j2 -t0 KlemesPaths.lean
-Source SHA256: 9f4c9ac55a5a8b87e8144e8f57e00b54e6d7f9cae7eb1e748af59035656f7d4a
-Source: 6922 lines; 36 direct Mathlib imports
+Command: lean -j1 -t0 KlemesPaths.lean
+Source SHA256: e1c9a9735c3ac3ac3be675c3c5a9d7bc3c5113856132dda4c115fd86a12545ba
+Source: 7490 lines; 36 direct Mathlib imports
 
 'KL.barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
 'KL.optimal_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -43,6 +43,7 @@ KL.klemes_equivalence {n : ℕ} (x y : Fin n → ℝ) (hx : ∀ (i : Fin n), 0 �
 'KL.area_high' depends on axioms: [propext, Classical.choice, Quot.sound]
 'KL.area_diff_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
 'KL.second_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.cubic_upward_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'KL.cubic_rank_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'KL.quadRank_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
 'KL.holder_path' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -58,6 +59,7 @@ KL.klemes_equivalence {n : ℕ} (x y : Fin n → ℝ) (hx : ∀ (i : Fin n), 0 �
 'KL.Sharp.Regular.high_order' depends on axioms: [propext, Classical.choice, Quot.sound]
 'KL.Sharp.row_vectors' depends on axioms: [propext, Classical.choice, Quot.sound]
 'KL.Sharp.row_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Sharp.upward_asymptotic' depends on axioms: [propext, Classical.choice, Quot.sound]
 'KL.Sharp.c_asym' depends on axioms: [propext, Classical.choice, Quot.sound]
 'KL.Sharp.q_asym' depends on axioms: [propext, Classical.choice, Quot.sound]
 'KL.Sharp.asymptotic' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -97,8 +99,17 @@ KL.klemes_equivalence {n : ℕ} (x y : Fin n → ℝ) (hx : ∀ (i : Fin n), 0 �
 'KL.product_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
 'KL.product_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
 'KL.optimal_product_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Upward.choose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Upward.Good.vectors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Upward.Good.order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Upward.Good.sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.optimal_upward_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.optimal_downward_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.optimal_product_upward_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.optimal_product_downward_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.affine_path_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 Lean exit code: 0
-Distinct axiom reports: 84
-Wall time in seconds: 263.91
+Distinct axiom reports: 95
+Wall time in seconds: 311.93
 PASS

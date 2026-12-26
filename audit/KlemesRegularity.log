@@ -1,0 +1,112 @@
+Lean (version 4.24.0, x86_64-unknown-linux-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+Mathlib f897ebcf72cd16f89ab4577d0c826cd14afaafc7
+Command: lean -j1 -t0 KlemesRegularity.lean
+Source SHA256: ed45c8e550c66cc8e434a52b3636cc9f2f2a23bf20744d69d083fcde479a6bd9
+Source: 7602 lines; 31 direct Mathlib imports
+
+'KL.sq_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.sq_second' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.sq_third' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.sq_fourth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Matched.sorted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Matched.triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Matched.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Matched.append_same' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Matched.ofFn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Smooth.Path.trans' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Smooth.Arc.segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Square.Travel.trans' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.arcL₁' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.arcL₂' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.arcL₃' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.arcL₄' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.root_arc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.flow2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.flow3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.FiniteMotion.endpoint₂' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.FiniteMotion.endpoint₃' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.MoveChain.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Counted.reserve_length_equal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Counted.fill_batch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Counted.hit_batch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Counted.fill' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Counted.hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.short_chain_equal_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.short_chain_of_L' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Square.travel_of_L' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.optimal_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Optimal.contains_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.order1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.order2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.order3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.order4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.RespectsMoves.of_L' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.FOrder_of_L' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.exp_P_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.limit_P' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.L_of_FOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
+KL.klemes_equivalence {n : ℕ} (x y : Fin n → ℝ) (hx : ∀ (i : Fin n), 0 ≤ x i) (hy : ∀ (i : Fin n), 0 ≤ y i) :
+  (∀ (t : ℝ),
+      0 < t →
+        ∑ i, (min (x i) t + t * max (Real.log (x i / t)) 0) ≤ ∑ i, (min (y i) t + t * max (Real.log (y i / t)) 0)) ↔
+    ∀ (k r : ℕ),
+      1 ≤ k →
+        1 ≤ r →
+          (∏ i, ∑ j ∈ Finset.range (r + 1), Polynomial.C (x i ^ j / ↑j.factorial) * Polynomial.X ^ j).coeff k ≤
+            (∏ i, ∑ j ∈ Finset.range (r + 1), Polynomial.C (y i ^ j / ↑j.factorial) * Polynomial.X ^ j).coeff k
+'KL.L_iff_FOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.klemes_equivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.generated_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.InfL_of_InfF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.separation_cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.eval_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Segment.spans_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.L_between' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.firstRank_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.sorted_vector' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.compact_rank_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.continuous_path_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.continuous_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.area_high' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.area_diff_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.second_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.cubic_upward_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.cubic_rank_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.quadRank_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.holder_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.cubic_firstRank_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Square.Travel.segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+KL.half_holder_path {n : ℕ} {x y : Fin n → ℝ} {M : ℝ} (hx : ∀ (i : Fin n), 0 ≤ x i) (hy : ∀ (i : Fin n), 0 ≤ y i)
+  (hs : Antitone x) (ht : Antitone y) (hle : KL.L (List.ofFn x) (List.ofFn y)) (hM : (List.ofFn y).sum ≤ M)
+  (ρ : (Fin n → ℝ) → ℝ) (hρ : ρ = KL.quadRank M ∨ ρ = KL.firstRank) :
+  ∃ γ C,
+    0 ≤ C ∧
+      Continuous γ ∧
+        γ 0 = x ∧
+          γ 1 = y ∧
+            (∀ (t : ℝ), Antitone (γ t) ∧ ∀ (i : Fin n), 0 ≤ γ t i) ∧
+              (∀ (s t : ℝ), s ≤ t → KL.L (List.ofFn (γ s)) (List.ofFn (γ t))) ∧
+                (∀ t ∈ Set.Icc 0 1, ρ (γ t) = ρ x + (ρ y - ρ x) * t) ∧
+                  ∀ s ∈ Set.Icc 0 1, ∀ t ∈ Set.Icc 0 1, ∀ (i : Fin n), (γ s i - γ t i) ^ 2 ≤ C * |s - t|
+'KL.half_holder_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.square_pair_comparable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.square_path_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.square_path_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.SingleSharp.through_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Cell.G_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Cell.G_deriv_continuousOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Cell.cell_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Cell.L_iff_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Cell.FOrder_iff_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.L_triple_same_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.L_small_same_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.SingleSharp.pair_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.SingleSharp.marks_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.single_path_sharp_quadRank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.single_path_sharp_firstRank' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Lean exit code: 0
+Distinct axiom reports: 80
+Wall time in seconds: 380.00
+PASS

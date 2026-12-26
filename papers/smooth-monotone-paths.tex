@@ -1,0 +1,1048 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{mathtools,amssymb,booktabs,array,enumitem}
+\usepackage[a4paper,textwidth=156mm,textheight=245mm,centering,headsep=14pt]{geometry}
+\usepackage[final,protrusion=true,expansion=false]{microtype}
+\usepackage[hidelinks,pdfencoding=auto,unicode]{hyperref}
+\hypersetup{
+  pdftitle={Smooth monotone paths and sharp cubic estimates for the Klemes order},
+  pdfauthor={Zhijun Yin},
+  pdfsubject={Monotone paths and symmetric inequalities},
+  pdfkeywords={majorization, total positivity, symmetric polynomials, monotone paths}}
+\setlist[enumerate]{label=\textup{(\roman*)},leftmargin=2.28em,
+                    topsep=4pt,itemsep=2pt,parsep=0pt}
+\setlength{\emergencystretch}{1.7em}
+\raggedbottom
+\allowdisplaybreaks[1]
+\linespread{1.000}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Lle}{\preceq_{\!L}}
+\newcommand{\Fle}{\preceq_{\!F}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cyc}{\mathrm{cyc}}
+\newcommand{\Klemes}{Kleme\v{s}}
+\newcommand{\lean}[1]{{\small\ttfamily\detokenize{#1}}}
+\newcommand{\eqn}[1]{\eqref{#1}}
+\DeclareMathOperator{\supp}{supp}
+
+\newcommand{\ord}{\mathcal D}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\down}{\mathord{\downarrow}}
+\title[Monotone paths for the Kleme\v{s} order]{Smooth monotone paths and sharp cubic\\estimates for the Kleme\v{s} order}
+\author{Zhijun Yin}
+\date{December 26, 2026}
+\subjclass[2020]{Primary 26D15. Secondary 05E05, 15B48}
+\keywords{Majorization, total positivity, symmetric polynomials, monotone paths}
+
+\begin{document}
+
+\begin{abstract}
+We prove that any comparable pair for the logarithmic order of
+Ivo \Klemes{} on decreasing nonnegative vectors is joined by a smooth
+monotone path. The proof gives a factorization into at most $2n-2$
+elementary moves in dimension $n\ge2$. For equal sums and $n\ge3$,
+$2n-4$ moves suffice. We also prove a sharp cubic estimate for the
+displacement of any coordinate in terms of the increment of
+$R_M(x)=M\sum_i x_i-\frac14\sum_i x_i^2$. The optimal constants for decreases and increases are $24$
+and $12$, respectively. The same constants occur for a weighted
+product estimate. Take $M$ at least as large as the terminal sum.
+With either function affine in time, every monotone path is
+H\"older continuous of exponent $1/3$, and a path of exponent $1/2$
+can always be chosen. Both exponents are optimal. Finally, a pair of smooth functions
+in dimension two disproves the general path conjecture for totally
+nonnegative Jacobians.
+\end{abstract}
+
+\maketitle
+\section{Introduction}\label{sec:intro}
+
+For $n\ge1$ write $D_n=\{x\in\R^n:x_1\ge\cdots\ge x_n\ge0\}$. For $t>0$ define
+\begin{equation}\label{eq:psi}
+ \psi_t(u)=
+ \begin{cases}
+ u,&0\le u\le t,\\
+ t(1+\log(u/t)),&u>t,
+ \end{cases}
+ \qquad \Psi_t(x)=\sum_{i=1}^n\psi_t(x_i).
+\end{equation}
+We write $x\Lle y$ if $\Psi_t(x)\le\Psi_t(y)$ for every $t>0$.
+The tests are symmetric, so we may use them on unsorted lists as well.
+Taking $t$ large shows that $S(x)\le S(y)$, where $S(x)=\sum_i x_i$.
+Set
+\[
+ Q(x)=\sum_i x_i^2,\quad R_M(x)=M S(x)-\tfrac14 Q(x),\quad
+ P(x)=\prod_i(1+x_i),\quad d(x,y)=\max_i|x_i-y_i|.
+\]
+We call a real-valued function a rank on a domain if it strictly
+increases between distinct comparable points there. Put
+$\Delta f=f(y)-f(x)$ when the pair is understood.
+
+\Klemes{} introduced this order in \cite[eqs.~(2)--(4)]{K08} to
+compare symmetric polynomials. His Theorem~15 deduces a coefficient comparison from the existence
+of a $C^1$ monotone path in the nonnegative orthant. Example~1(a)
+following Conjecture~16 asks for such a path in $D_n$ for sorted
+endpoints. For equal-sum triples see the proof outlines of
+\cite[Proposition~17 and Corollary~18]{K08}. The role of the path
+question in the general coefficient comparison is also discussed in
+\cite[p.~18 of the preprint]{K11}.
+
+\begin{theorem}[Smooth interpolation]\label{thm:smooth}
+If $x,y\in D_n$ and $x\Lle y$, there is a $C^\infty$ map
+$\gamma:\R\to\R^n$ with values in $D_n$ such that
+\[
+  \gamma(t)=x\ \ (t\le0),\qquad \gamma(t)=y\ \ (t\ge1),\qquad
+  \gamma(s)\Lle\gamma(t)\ \ (s\le t).
+\]
+\end{theorem}
+
+By symmetry and \cite[Theorem~15]{K08}, this proves
+$x\Lle y\Rightarrow x\Fle y$, where the latter relation compares
+every coefficient of the products of truncated exponentials in
+Section~\ref{sec:formal}. A direct proof appears in \cite{Comp}.
+The path is built from four changes of coordinates, specified in
+Section~\ref{sec:moves}. In each change we leave all coordinates outside
+the indicated block fixed. A simultaneous change of a repeated entry
+counts as one move. Permutations cost nothing.
+
+\begin{theorem}[Finite generation]\label{thm:finite}
+Two nonnegative lists $x,y$ of length $n$ satisfy $x\Lle y$ if and
+only if the moves of Section~\ref{sec:moves} take $x$ to $y$ in
+finitely many steps. For $n\ge2$ at most $2n-2$ steps suffice.
+If $S(x)=S(y)$ and $n\ge3$, at most $2n-4$ suffice.
+For every $n\ge1$ there are pairs requiring exactly $n$ steps and
+probability pairs requiring exactly $n-1$ steps.
+\end{theorem}
+
+The key to finite termination is to lower a repeated coordinate until
+it meets another level or an upper coordinate reaches its target.
+The number of distinct levels below the current target then controls
+the total number of moves. Common coordinates can be deleted because
+the defining tests are additive. In the related order of third-order
+convexity, Brady \cite[Theorem~6.2]{Brady} also uses three-coordinate
+motions and cancellation. There the first two power sums are fixed.
+
+In \cite[Conjecture~16]{K08}, \Klemes{} also asks whether the same
+path property holds for an arbitrary ordered family of $C^1$ tests
+whose Jacobian has nonnegative ordered minors. Theorem~\ref{thm:negative}
+gives a counterexample with two tests in dimension two.
+
+We next quantify the regularity available when a rank is prescribed
+as the time variable.
+
+\begin{theorem}[Cubic stability]\label{thm:cubic}
+Let $n\ge1$, $x,y\in D_n$, $x\Lle y$, and $M\ge\max(x_1,y_1)$. Then
+\begin{align}
+ d(x,y)^3 &\le 24M\,\Delta R_M,\label{eq:quad}\\
+ d(x,y)^3 &\le 24M\max(M,\tfrac12)\,\Delta P.\label{eq:prod}
+\end{align}
+For a fixed coordinate $i$, one can replace $d(x,y)^3$ by
+$(y_i-x_i)^3$ and $24$ by $12$ in both inequalities. Uniformly over all dimensions and coordinate indices, the best
+coefficient is $24$ for $(x_i-y_i)^3$ and $12$ for $(y_i-x_i)^3$,
+even when all entries are positive, $S(x)=S(y)$ and
+$\prod_j x_j=\prod_j y_j$.
+For each rank separately, even with $M=3$, no uniform estimate
+$d(x,y)\le C(\Delta f)^\beta$ with $\beta>1/3$ holds even for strictly
+decreasing positive triples of sum $3$ arbitrarily close to $(1,1,1)$.
+\end{theorem}
+
+\begin{theorem}[Paths with affine rank]\label{thm:path}
+Let $x,y\in D_n$ with $x\Lle y$. Fix $M\ge S(y)$ and choose either
+$f=R_M$ or $f=P$. There is a continuous path $\gamma:[0,1]\to D_n$
+from $x$ to $y$ such that
+\[
+ \gamma(s)\Lle\gamma(t)\quad (s\le t),\qquad
+ f(\gamma(t))=f(x)+t\Delta f .
+\]
+For any such path and all $s,t\in[0,1]$,
+\begin{equation}\label{eq:path}
+ d(\gamma(s),\gamma(t))^3\le
+ 24M\,c_f\,\Delta f\, |s-t|,
+ \qquad c_{R_M}=1,\quad c_P=\max(M,\tfrac12).
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Choice of path]\label{thm:regularity}
+For either rank in Theorem~\ref{thm:path} the following hold.
+\begin{enumerate}
+\item For every comparable pair there exists a path as in
+Theorem~\ref{thm:path} with
+\[
+                  d(\gamma(s),\gamma(t))^2\le C|s-t|
+                  \qquad(0\le s,t\le1)
+\]
+for a constant depending on the endpoints and the rank. The exponent
+$1/2$ cannot be increased, even in dimension two.
+\item There is a path as in Theorem~\ref{thm:path} from
+$(11/8,7/8,3/4)$ to $(1,1,1)$ with $M=3$ that is not H\"older
+continuous of any exponent greater than $1/3$.
+\end{enumerate}
+\end{theorem}
+
+There is no conflict between smooth interpolation and the exponent
+$1/3$. Theorem~\ref{thm:smooth} permits a change of speed, whereas
+Theorem~\ref{thm:path} specifies the speed by the choice of rank.
+For instance, with $x=(9,2,2)$ and $y=(6,6,1)$ a single move suffices.
+Throughout this move the sum is $13$ and the product is $36$.
+The two largest coordinates coalesce at the final point. A quadratic
+change of the lower coordinate removes the square-root singularity
+in the formula for these two coordinates.
+
+\section{Curvature between corresponding coordinates}
+
+Fix $x\Lle y$ in $D_n$ and an upper bound $M$ for their entries. Put
+$H(t)=\Psi_t(y)-\Psi_t(x)$ and $N_z(t)=\#\{i:z_i>t\}$.
+Extend the threshold sums continuously to zero by $\Psi_0=0$.
+For $t>0$ they are continuously differentiable, since the branches in
+\eqn{eq:psi} meet with matching derivatives in $t$. Thus
+\begin{equation}\label{eq:d}
+ \frac{d}{dt}\Psi_t(z)=\sum_{z_i>t}\log(z_i/t),\qquad
+ t H''(t)=N_x(t)-N_y(t),
+\end{equation}
+where only the second identity requires avoiding coordinate values.
+For $0\le u\le M$, direct integration gives
+\[
+ \int_0^M\psi_t(u)\,dt=Mu-u^2/4.
+\]
+Indeed, the integral up to $u$ is $3u^2/4$ and the remaining integral
+is $(M-u)u$. Consequently
+\begin{equation}\label{eq:area}
+                  \Delta R_M=\int_0^M H(t)\,dt .
+\end{equation}
+
+Fix $i$ with $x_i\ne y_i$ and let $[a,b]$ be the interval having these
+two values as endpoints. Write $m=(a+b)/2$ and $h=(b-a)/2$. On
+$(a,b)$ there are two possibilities. If $x_i>y_i$, at least $i$
+entries of $x$ and at most $i-1$ entries of $y$ exceed $t$.
+Thus $H''(t)\ge 1/M$ off the coordinate values. If $x_i<y_i$, the
+reverse count gives $H''(t)\le-1/M$. For $0<s<h$ set
+\[
+ U(s)=M\bigl(H(m+s)+H(m-s)\bigr).
+\]
+By \eqn{eq:d} and continuity of $H'$, partitioning $[m-s,m+s]$
+at coordinate values gives $U'(s)\ge 2s$ in the first case and
+$U'(s)\le-2s$ in the second. In the first case compare $U(s)-s^2$
+with its value at zero. In the second, compare $U(s)+s^2$ with its
+value at $h$. Since $U\ge0$, we obtain
+\[
+ U(s)\ge
+ \begin{cases}
+ s^2,& x_i>y_i,\\
+ h^2-s^2,& x_i<y_i .
+ \end{cases}
+\]
+Continuity supplies the endpoint values, including the case $a=0$.
+It follows that
+\begin{equation}\label{eq:asym}
+ M\,\Delta R_M\ \ge\ M\int_a^b H(t)\,dt
+ =\int_0^h U(s)\,ds\ \ge\
+ \begin{cases}
+ |x_i-y_i|^3/24,&x_i>y_i,\\
+ |x_i-y_i|^3/12,&x_i<y_i.
+ \end{cases}
+\end{equation}
+This proves \eqn{eq:quad}. In particular, the order is antisymmetric
+on $D_n$ and $R_M$ is a rank on the part with entries bounded by $M$.
+
+\section{The four moves}\label{sec:moves}
+
+\begin{lemma}[Barrier]\label{lem:barrier}
+Suppose $S(z)\le S(y)$ and $B$ bounds the entries of $y$. If
+$\Psi_t(z)\le\Psi_t(y)$ for $0<t\le a$ with $a\ge0$ and at most one
+entry of $z$ lies in $(a,B)$, counted with multiplicity, then $z\Lle y$.
+\end{lemma}
+
+\begin{proof}
+Write $H=\Psi_\cdot(y)-\Psi_\cdot(z)$. For $t\ge B$, $t>0$,
+we have $\Psi_t(y)=S(y)$ and $\Psi_t(z)\le S(z)$ by
+$\log u\le u-1$. If $H$ is negative somewhere then $a<B$,
+$H(a),H(B)\ge0$ and $H'(B)\le0$. By the mean value theorem, there
+are points $a<u<v<B$ with $H'(u)<0<H'(v)$. Thus $H''$ is positive
+somewhere in $(u,v)$ and negative somewhere in $(v,B)$, by partitioning
+both intervals at the finitely many coordinate values. Formula
+\eqn{eq:d} would require the integer $N_z-N_y$ to drop by at least
+two. Only entries of $z$ give downward jumps, a contradiction.
+\end{proof}
+
+A useful consequence concerns positive lists $z,y$ of equal length,
+equal sum and equal product. If at most one entry of $z$ lies strictly
+between $\min z$ and $\max y$, then $z\Lle y$. Indeed for
+$t\le\min z$ we may use the lower bound
+\begin{equation}\label{eq:tangent}
+            \psi_t(u)\ge t(1+\log(u/t))\qquad(u>0),
+\end{equation}
+which is an equality on the whole list $z$. Apply
+Lemma~\ref{lem:barrier}. The same conclusion holds if the product of
+$y$ is larger.
+
+Write $a^{[m]}$ for $m$ copies of $a$. The following list specifies
+the endpoints of a move. In (III) and (IV), $m$ is a positive integer.
+\begin{enumerate}[label=\textup{(\Roman*)},leftmargin=2.9em]
+\item Replace $c$ by $c+\delta$ for $c,\delta\ge0$.
+\item Replace $(b,c)$ by $(b+\delta,c-\delta)$, where $b,\delta\ge0$
+and $b+\delta\le c-\delta$.
+\item Replace $(c,a^{[m]})$ by $(C,d^{[m]})$, where
+\[
+      0<d<a\le c\le C,\qquad C d^m=c a^m.
+\]
+\item Replace $(b,c,a^{[m]})$ by $(B,C,d^{[m]})$, where
+\begin{equation}\label{eq:four}
+\begin{gathered}
+      0<d<a\le b<c,\qquad b\le B\le C\le c,\\
+      B+C+md=b+c+ma,\qquad BC d^m=bc a^m.
+\end{gathered}
+\end{equation}
+\end{enumerate}
+
+In the next lemma the coordinates have labels, so we need not sort
+them. Put
+\[
+ E_z(w)=\prod_i(1+z_iw)=\sum_j e_j(z)w^j.
+\]
+
+\begin{lemma}\label{lem:arcs}
+Each move admits a smooth parametrization on $[0,1]$. Each moving
+coordinate varies monotonically and the moving labels admit a fixed
+weak ordering throughout.
+Every $\Psi_t$ and every $e_j$ is nondecreasing along the move.
+\end{lemma}
+
+\begin{proof}
+In (I) and (II) use straight lines. The tests $\psi_t$ are increasing
+and concave, and in (II) the product of the moving pair increases
+at fixed sum. In (III) decrease the common value $u$ linearly from
+$a$ to $d$, and put $V=c(a/u)^m$. With $a-u$ as parameter, $V'=mV/u$.
+The velocity is a sum of $m$ pair velocities $(-1,V/u)$, each on one
+copy of $u$ and the shared entry $V$. For such a pair the derivatives
+of its threshold sum and its polynomial are respectively
+\[
+   \frac{\min(V,t)-\min(u,t)}{u},\qquad (V/u-1)w.
+\]
+The remaining factors in the polynomial have nonnegative coefficients.
+
+For (IV), take $d\le u\le a$ and let $U\le V$ be the roots with
+\begin{equation}\label{eq:roots}
+   U+V=b+c+m(a-u),\qquad UV=bc(a/u)^m .
+\end{equation}
+We verify that the roots exist over the whole interval and meet only
+possibly at $u=d$. Put $W=B-m(u-d)$, so $b\le b+c-C\le W\le B$.
+The discriminant is
+\begin{equation}\label{eq:disc}
+ (C-W)^2+4C(u-d)K(u),\qquad
+ K(u)=\frac{W\sum_{j=0}^{m-1}u^{m-1-j}d^j-md^m}{u^m}.
+\end{equation}
+Indeed, the sum of the roots is $C+W$ and the product is
+$BC(d/u)^m$. The numerator of $K$ is at least
+$m d^{m-1}(W-d)>0$. Hence the roots are distinct for $u>d$.
+If $B=C$, set $u=d+(a-d)(1-v)^2$, $0\le v\le1$. The nonnegative
+square root in \eqn{eq:disc} then equals
+\[
+  (1-v)\sqrt{(a-d)\{m^2(u-d)+4C K(u)\}},
+\]
+which extends smoothly through $v=1$. If $B<C$ no change of
+parameter is needed.
+
+The larger root $V$ is at least $C$ by \eqn{eq:disc}. To see that
+$V\le c$, evaluate the monic quadratic at $c$. Its value is
+\[
+ c\{b((a/u)^m-1)-m(a-u)\}\ge0
+\]
+by Bernoulli's inequality and $b\ge u$. The midpoint of the roots
+is at most $C\le c$, giving the desired bound. In particular
+$U=b+c+m(a-u)-V\ge b\ge u$. Differentiation with respect to $a-u$
+in the interior gives
+\begin{equation}\label{eq:speeds}
+ U'=\frac{mU(V-u)}{u(V-U)},\qquad V'=-\frac{mV(U-u)}{u(V-U)} .
+\end{equation}
+Thus $U$ increases and $V$ decreases.
+
+Divide the two upper velocities by $m$ and combine them with velocity
+$-1$ on a single copy of $u$. On this triple the sum and product have
+zero derivative. With $f(v)=\min(v,t)$, the threshold derivative is
+\[
+  \frac{(V-u)f(U)-(U-u)f(V)-(V-U)f(u)}{u(V-U)}\ge0
+\]
+by concavity. The derivative of the triple polynomial is
+$(U-u)(V-u)w^2/u$, by direct differentiation of its second
+elementary symmetric function. Sum these contributions after multiplying
+by the unchanged factors in each directional derivative. This proves
+monotonicity on the interior and hence on the closed interval by
+continuity.
+\end{proof}
+
+\subsection{Smoothness after sorting}
+Consider a move in the presence of the coordinates left fixed. Each
+moving coordinate is monotone, so a crossing with a fixed coordinate
+can be handled by a single cut, with either order allowed at equality.
+There are finitely many pairs. On each resulting interval a single
+permutation sorts the whole curve. Adjacent sorted pieces have the same
+endpoint, even when entries coincide.
+
+To join the pieces, first rescale each to $[0,1]$ and compose it with
+\begin{equation}\label{eq:clock}
+ \theta(s)=\frac{\rho(s)}{\rho(s)+\rho(1-s)},\qquad
+ \rho(s)=
+ \begin{cases}
+    \exp(-1/s),& s>0,\\
+    0,&s\le0.
+ \end{cases}
+\end{equation}
+This smooth nondecreasing function is zero on $(-\infty,0]$ and one
+on $[1,\infty)$. The pieces have zero derivatives of every positive
+order at their endpoints. More explicitly, if $\gamma(1)=\eta(0)$
+for two such paths extended constantly outside $[0,1]$, then
+\[
+        t\longmapsto\gamma(2t)+\eta(2t-1)-\gamma(1)
+\]
+traverses them in succession. Consequently Theorem~\ref{thm:finite}
+implies Theorem~\ref{thm:smooth}.
+
+\section{A finite construction}\label{sec:algorithm}
+
+Fix a target $y$ with largest entry $M$. At each stage the current
+list $z$ satisfies $z\Lle y$. There are two tasks. First bring the
+sum to $S(y)$. Then introduce the entry $M$ while keeping the sum
+fixed. After this entry has been deleted on both sides, only the second
+task recurs. An empty list needs no moves. In dimension one, (I)
+suffices.
+
+We repeatedly use the following observation. A block of $p$ positive
+entries $u_i\ge d$ contributes
+\[
+       t\left(p(1-\log t)+\log\prod_{i=1}^p u_i\right)
+\]
+to $\Psi_t$ whenever $0<t\le d$. If the block keeps its product and
+all old and new values are at least $d$, the upper constraint therefore
+holds up to $d$. To apply Lemma~\ref{lem:barrier} it remains to control
+the sum and the number of entries in $(d,M)$.
+
+\subsection{Reaching the prescribed sum}
+
+Suppose $S(z)<S(y)$ and select a largest entry $c$ of $z$. If all
+remaining entries are zero, add the deficit to $c$ by (I). The barrier
+with cut zero applies. Otherwise let $a>0$ be the largest remaining
+entry and collect its $m$ copies, so
+\[
+           z=(c,a^{[m]},w)
+\]
+up to permutation. Let $\ell$ be the largest entry of $w$, or zero if
+$w$ is empty. Thus $0\le\ell<a$. Choose the smallest $d\in[\ell,a]$
+for which
+\begin{equation}\label{eq:fill}
+         C d^m=c a^m,\qquad C\ge c,\qquad
+         C+md+S(w)\le S(y)
+\end{equation}
+for some $C$. The feasible pairs form a compact set since $C\le S(y)$.
+The product excludes $d=0$, and the strict initial sum inequality
+allows $d<a$. Make the corresponding move (III). Only the coordinate $C$ can
+lie in $(d,M)$, so the new list is still below $y$.
+
+If the two sums differ, then $d=\ell$ by continuity in
+\eqn{eq:fill}. In particular $\ell>0$. Merge all copies of that
+value into the repeated block and continue. Each such collision removes
+one distinct positive value from $w$, so this process ends with the
+prescribed sum.
+
+\subsection{Reaching the prescribed largest entry}
+
+Assume now $S(z)=S(y)$ and $M$ is absent from $z$. There is a
+coordinate larger than $M$. Otherwise choose $t$ strictly between
+$\max z$ and $M$ to obtain $\Psi_t(z)=S(y)>\Psi_t(y)$. There is
+also a coordinate smaller than $M$ by the sum equality. Choose the
+largest such coordinate $b$ and any $c>M$.
+
+If all the remaining entries below $M$ are zero, use (II) with
+$\delta=\min(M-b,c-M)$. This produces a copy of $M$ while the
+barrier at zero preserves the upper constraint. In the other case
+let $a$ be the largest remaining value below $M$, take all $m$ of its
+copies and write
+\[
+          z=(b,c,a^{[m]},w),\qquad 0<a\le b<M<c.
+\]
+Put $\ell=\max(\{0\}\cup\{u\in w:u<M\})$. Choose the least
+$d\in[\ell,a]$ for which there are $B,C$ with
+\begin{equation}\label{eq:hit}
+    b\le B\le M\le C\le c,\qquad B+C+md=b+c+ma,\qquad BCd^m=bca^m .
+\end{equation}
+Compactness gives a minimum and $d>0$. To see that $d<a$, start
+with $u=a$ and the distinct roots $b,c$ in \eqn{eq:roots}.
+They persist for small decreases in $u$. The smaller root increases
+and the larger one decreases by \eqn{eq:speeds}. Indeed, the first
+derivative of the smaller root is positive at the start, so $U>u$
+immediately afterwards, even when $b=a$. Thus they initially remain
+on opposite sides of $M$ and within $[b,c]$.
+
+Apply (IV). Only $B$ can lie in $(d,M)$, and the sum is unchanged,
+so the barrier applies. If neither root equals $M$ and $d>\ell$,
+the same local argument would continue \eqn{eq:hit} to a smaller $d$.
+Consequently we reach $M$ or merge the new lower block with all
+copies of $\ell>0$ in $w$. The latter can happen only finitely often.
+
+Delete one copy of $M$ on both sides. The remaining lists have equal
+sums and are comparable, since the common term $\psi_t(M)$ cancels
+for every $t$. Induction, leaving all deleted coordinates fixed,
+completes the construction.
+
+\subsection{Counting moves}
+
+For a list $z$ define
+\begin{align*}
+ q_M(z)&=\#\{u\in(0,M): u\text{ occurs in }z,\
+                    \#\{i:u\le z_i<M\}\ge2\},\\
+ p_M(z)&=\max(q_M(z)-1,0).
+\end{align*}
+The outer count is over distinct values. The inner count uses
+multiplicity. These quantities are nondecreasing with $M$. Among the
+positive entries below $M$, $q_M$ counts all distinct levels except
+the highest if it occurs only once.
+
+Consider first the equal-sum step, starting at $z$ and ending after
+$k$ moves with a tail $z'$ once $M$ is removed. We claim
+\begin{equation}\label{eq:budget}
+                   k+p_M(z')\le 1+p_M(z).
+\end{equation}
+An immediate deletion leaves $p_M$ unchanged. In the case of (II),
+both $p_M$'s vanish. In the case of (IV), let $j$ count the distinct
+positive values below $M$ in the initial $w$. The initial $q_M(z)$
+is at least $j+1$, since $a$ and each of these $j$ values qualify.
+Each of the first $k-1$ moves removes a different such value from
+$w$. After the last move, the repeated block contributes at most one
+level. The remaining upper coordinate is either at least $M$, or is
+the unique largest entry below $M$. Thus
+\[
+       k\le j+1,\qquad q_M(z')\le 1+j-(k-1),
+       \qquad k+p_M(z')\le 1+j\le1+p_M(z).
+\]
+This proves \eqn{eq:budget}. Subsequent target maxima do not increase.
+There are at most $n-1$ cancellations before the one-dimensional
+case, so an equal-sum pair requires at most $n-1+p_M(z)$ moves.
+For such a pair at least one entry of $z$ is at least $M$, by the
+threshold argument above. Removing this entry leaves at most $n-1$
+entries to count. The top level below $M$ is either ignored or repeated,
+so $q_M(z)\le n-2$ for $n\ge2$. This gives the stated equal-sum bound.
+
+Finally suppose $n\ge2$ and the initial sums differ. Write $k$ for the number
+of moves used to reach equality, and $z$ for the resulting list.
+For (I) we have $k=1$ and $p_M(z)=0$. For (III) let $j$ count
+the distinct positive levels in the initial $w$. We have $j\le n-2$.
+As before, $k-1$ of them disappear from $w$, and only the repeated
+block can add a level counted in $q_M(z)$, since $C$ is a unique
+largest entry. Therefore $k+p_M(z)\le j+1\le n-1$. Adding the
+equal-sum bound $n-1+p_M(z)$ to $k$ gives at most $2n-2$ moves.
+
+For the lower bounds note that any move creates at most one new
+positive coordinate. Passing from the zero vector to the vector of
+ones thus requires $n$ moves, attained by (I). Passing from a point
+mass to the uniform probability vector requires $n-1$ moves, attained
+by transferring $1/n$ to each zero coordinate in turn by (II).
+Together with Lemma~\ref{lem:arcs} and the sorting argument this proves
+Theorems~\ref{thm:finite} and~\ref{thm:smooth}.
+
+\section{The product rank and affine parametrizations}
+
+By Lemma~\ref{lem:arcs} and Theorem~\ref{thm:finite}, every $e_j$
+is nondecreasing under $\Lle$. This also follows from the general
+coefficient theorem of \cite{Comp}.
+We now prove \eqn{eq:prod}. In this argument $M$ only needs to bound
+the individual entries of $x$ and $y$. We have $e_1=S$,
+$2e_2=S^2-Q$ and $P(z)=E_z(1)$. Consequently
+\begin{equation}\label{eq:boundrank}
+ \Delta R_M=M\Delta e_1-\tfrac14\Delta(S^2)+\tfrac12\Delta e_2
+ \le\max(M,\tfrac12)\,(\Delta e_1+\Delta e_2)
+ \le\max(M,\tfrac12)\,\Delta P.
+\end{equation}
+Combining this with \eqn{eq:asym} proves \eqn{eq:prod} and the
+directional estimates.
+
+\begin{proof}[Proof of Theorem~\ref{thm:path}]
+Take the image $\mathcal C$ of the smooth path in
+Theorem~\ref{thm:smooth}. This is a compact connected chain, and
+$S(y)$ bounds every coordinate of every point of $\mathcal C$.
+By \eqn{eq:quad} and \eqn{eq:prod}, either rank $f$ is strictly
+increasing between distinct points of $\mathcal C$. Its restriction
+to $\mathcal C$ is a continuous bijection onto $[f(x),f(y)]$
+and hence has a continuous inverse. Evaluate this inverse at
+$f(x)+t\Delta f$. The result is the required path, including the
+constant case. On any monotone path with affine rank, application of
+\eqn{eq:quad} or \eqn{eq:prod} to each subinterval gives
+\eqn{eq:path}.
+\end{proof}
+
+\section{Sharpness in growing dimension}
+
+We show that no $K<24$ can replace $24$ in either bound of
+Theorem~\ref{thm:cubic}. The examples have positive coordinates,
+equal sum and equal product. We use two groups of nearly equal entries
+and cancel a common coordinate. This creates a single large discrepancy
+between their sorted positions.
+
+\subsection{Two lists with the same sum and product}
+
+Fix an integer $k\ge1$. For a small nonzero real $s$ set
+\begin{align*}
+ c&=(1+s)^k,\qquad w=(1+s)^{k+1},\qquad q=w-c-(c-1)/k,\\
+ v&=s\sqrt{w\,q/s^2},\qquad \lambda=w+v,\qquad
+ b=2\lambda-1-\frac{k+1}{k}(c-1).
+\end{align*}
+Here these letters denote functions of $s$ at fixed $k$. Since
+$q=(k+1)s^2/2+O(s^3)$, the radicand is positive for small $s\ne0$.
+We have $\lambda,b\to1$ as $s\to0$. The identity $v^2=wq$ gives
+$\lambda^2=wb$. Put
+\[
+         U_s=(\lambda^{[2k]}),\qquad
+         V_s=(c^{[k+1]},b^{[k]}).
+\]
+By construction $(1,U_s)$ and $V_s$ have the same sum. They have the
+same product as well, since $\lambda^{2k}=w^k b^k=c^{k+1}b^k$.
+
+If $s>0$, then $1<c<w<\lambda<b$. If $s<0$ all these inequalities
+reverse. In particular, for small $s>0$ we have
+\begin{equation}\label{eq:groups}
+              V_s\Lle(1,U_s),\qquad (1,U_{-s})\Lle V_{-s}.
+\end{equation}
+For the first comparison apply the consequence of
+Lemma~\ref{lem:barrier} at cut $c(s)$ and upper bound $\lambda(s)$.
+For the second, use cut $\lambda(-s)$ and upper bound $c(-s)$.
+Both open intervals contain no entry of their lower list.
+
+Concatenate the comparisons in \eqn{eq:groups}, cancel the common
+entry $1$ and sort. We obtain positive vectors
+\[
+                 X=(V_s,U_{-s})^\downarrow,\qquad
+                 Y=(U_s,V_{-s})^\downarrow
+\]
+of length $4k+1$, with $X\Lle Y$ and equal sums and products.
+Take $M=b(s)$. At index $2k+1$, $X$ has entry $c(s)$ and $Y$ has
+entry $c(-s)$. Hence
+\begin{equation}\label{eq:diff}
+  d(X,Y)\ge c(s)-c(-s),\qquad
+  R_M(Y)-R_M(X)=\frac{D(s)-D(-s)}4 ,
+\end{equation}
+where $D(s)=Q(V_s)-Q(U_s)-1=(k+1)c^2+kb^2-2k\lambda^2-1$.
+
+\subsection{The cubic coefficient}
+
+Direct algebra gives
+\begin{equation}\label{eq:identity}
+                 D(s)=2k(q+v)^2-\frac{k+1}{k}(c-1)^2.
+\end{equation}
+We record the cancellation of the quadratic terms explicitly. Put
+$A=(k+1)/2$, $B=k(k-1)/2$ and $J=(k^2-1)/3$. The binomial expansion
+gives
+\[
+ c-1=ks+Bs^2+O(s^3),\quad w=1+(k+1)s+O(s^2),\quad
+ q=As^2+Js^3+O(s^4).
+\]
+Since $v^2=wq$ and $v/s=\sqrt A+O(s)$ from either side,
+\[
+ (q+v)^2=As^2+
+          \bigl(J+(k+1)A+2A\sqrt A\bigr)s^3+O(s^4).
+\]
+In \eqn{eq:identity} the coefficient of $s^2$ is $2kA-k(k+1)=0$.
+It follows that
+\begin{equation}\label{eq:cost}
+ \lim_{s\to0}\frac{D(s)}{s^3}
+ =2k\bigl(J+(k+1)A+2A\sqrt A\bigr)-2(k+1)B
+ =\frac{2k(k+1)}3\left(k+2+3\sqrt{\frac{k+1}2}\right)=:C_k .
+\end{equation}
+The sign choice in $v$ gives this same limit for negative $s$.
+By \eqn{eq:diff} and $M\to1$, for each fixed $k$ we have
+\[
+ \lim_{s\downarrow0}\frac{(c(s)-c(-s))^3}{M(R_M(Y)-R_M(X))}
+       =\frac{(2k)^3}{C_k/2}.
+\]
+The right side tends to $24$ as $k\to\infty$. Given $K<24$, first
+choose $k$ with this last quotient greater than $K$, then take $s>0$
+sufficiently small. This disproves \eqn{eq:quad} with $K$ even for the single decreasing
+coordinate at position $2k+1$.
+
+\subsection{The constant for an increasing coordinate}
+
+For the other direction there is a construction with only two distinct
+values in each list. Take $k\ge2$ and $s>0$. Keep the definitions
+of $c,w,q$ from the preceding construction, and put
+\[
+  \alpha=\frac{k+1}{2k}(c-1),\qquad
+  a=1+\alpha-\sqrt{\alpha^2-q},\qquad
+  b=1+\alpha+\sqrt{\alpha^2-q}.
+\]
+Here $a,b$ describe a new pair of levels. As $s\downarrow0$,
+\begin{align*}
+ \frac{a-1}{s}&\longrightarrow \frac{k+1-\sqrt{k^2-1}}2,\qquad
+ \frac{b-1}{s}\longrightarrow \frac{k+1+\sqrt{k^2-1}}2,\\
+ \frac{c-a}{s}&\longrightarrow \frac{k-1+\sqrt{k^2-1}}2=:A_k.
+\end{align*}
+Indeed $\alpha/s\to(k+1)/2$ and $q/s^2\to(k+1)/2$.
+Since $k-1<\sqrt{k^2-1}<k+1$, we have $1<a<c<b$ for all
+sufficiently small positive $s$.
+
+Define $X=(b^{[k]},a^{[k]})$ and $Y=(c^{[k+1]},1^{[k-1]})$.
+The identities
+\[
+            a+b=2+\frac{k+1}{k}(c-1),\qquad ab=w
+\]
+give equal sums and products. The consequence of
+Lemma~\ref{lem:barrier}, with cut $a$ and upper bound $c$, gives
+$X\Lle Y$. At position $k+1$ the coordinate increases from $a$ to
+$c$. By the two identities,
+\begin{align*}
+ Q(X)-Q(Y)&=k\bigl((a+b)^2-2ab\bigr)-(k+1)c^2-(k-1)\\
+          &=\frac{k+1}{k}(c-1)^2-2kq\\
+          &=\frac{k(k^2-1)}3\,s^3+O(s^4).
+\end{align*}
+In the last line we used the expansions of $c$ and $q$ in the proof
+of \eqn{eq:cost}. Thus, with $M=b$,
+\[
+   \lim_{s\downarrow0}\frac{(c-a)^3}{M(R_M(Y)-R_M(X))}
+      =\frac{12A_k^3}{k(k^2-1)}\ \longrightarrow\ 12
+                         \quad(k\to\infty).
+\]
+This proves optimality for the increasing-coordinate bound in
+\eqn{eq:asym}.
+
+\subsection{Passing to the product rank}
+
+For fixed $X,Y$ from either construction, scale both lists by $\tau>0$ and take
+$\tau M$ as upper bound. This preserves the order since
+$\psi_{\tau t}(\tau u)=\tau\psi_t(u)$. It preserves equality of the
+two sums and of the two products. The linear terms cancel in
+$P(\tau Y)-P(\tau X)$, giving
+\[
+ \lim_{\tau\downarrow0}\frac{P(\tau Y)-P(\tau X)}{\tau^2}
+ =e_2(Y)-e_2(X)=2\bigl(R_M(Y)-R_M(X)\bigr).
+\]
+For small $\tau$ the maximum in \eqn{eq:prod} is $1/2$. Scaling
+preserves the direction of each coordinate change. A directional
+estimate with the product rank, divided by $\tau^3$ and passed to the
+limit, would give the quadratic-rank estimate with the same constant.
+This proves sharpness for both directions in the product estimate.
+
+\section{Sharp rank increments on triples}\label{sec:triples}
+
+For $0<e<1/4$ put $u=e-e^2$ and consider
+\[
+          x=(1+3e,1-e,1-2e),\qquad
+          y=(1+2u,1+u,1-3u).
+\]
+Both triples are strictly decreasing and positive and have sum $3$.
+Their products satisfy
+\[
+  \prod_i y_i-\prod_i x_i=7(e^2-u^2)-6(e^3+u^3)
+                 >e^3(2-7e)>0.
+\]
+Here $e^2-u^2=e^3(2-e)$ and $0<u<e$. Since $x_1>y_1$,
+at most one entry of $x$ lies strictly between $x_3$ and $y_1$.
+The consequence of Lemma~\ref{lem:barrier} gives $x\Lle y$.
+Now $d(x,y)\ge x_1-y_1\ge e$, while
+\[
+ \Delta R_M=\tfrac72(e^2-u^2),\qquad
+ \Delta P=14(e^2-u^2)-6(e^3+u^3).
+\]
+Both increments lie in $(0,28e^3]$. For any $C>0$ and $\beta>1/3$,
+choose $e$ sufficiently small that $C(28e^3)^\beta<e$.
+The example then defeats the proposed bound for both ranks at once,
+with entries as close as desired to $1$. This completes the proof of
+Theorem~\ref{thm:cubic}. \hfill$\square$
+
+\section{Two sharp exponents for paths}\label{sec:holder}
+
+We prove Theorem~\ref{thm:regularity}. We first choose a particular
+path for each pair and establish a square estimate along it. We then
+construct a single chain on which the cubic estimate is optimal.
+
+\subsection{A path with exponent one half}
+
+Take the finite construction of Section~\ref{sec:algorithm} and let
+$M\ge S(y)$. For any two points of an elementary arc taken in order,
+write $\Delta$ for the difference of the later and earlier values. We
+claim that each coordinate $z_i$ of the labelled block satisfies
+\begin{equation}\label{eq:square}
+       |\Delta z_i|^2\le K\,\Delta R_M
+\end{equation}
+with a constant fixed on the whole arc. In (I) the changing entry goes
+from $c$ to $c+\delta\le M$ and
+$\Delta R_M=\delta(M-c/2-\delta/4)\ge\delta^2/2$.
+In (II) the increment is $\delta(c-b-\delta)/2\ge\delta^2/2$.
+These formulas apply on every subarc by changing the initial values.
+
+Consider (III) or (IV), and use the letters of the move for the two
+points of the subarc. Put $\delta=a-d$ and
+\[
+ Z(v)=m\delta(v-d)+\tfrac12 m(m-1)\delta^2 .
+\]
+For $v\ge a$ the binomial expansion of $(1+\delta/d)^m$ gives
+\begin{equation}\label{eq:Z}
+   (m\delta)^2/2\le Z(v)\le
+      d\{v((a/d)^m-1)-m\delta\}.
+\end{equation}
+In (III) set $E=C-c-m\delta$. By \eqn{eq:Z} we have $dE\ge Z(c)$.
+Since $M\ge C+md$ and $C\ge d$, direct expansion gives
+\[
+     4\Delta R_M=(4M-2C+E)E-2Z(c)
+       \ge E^2+2Z(c)\ge E^2+(m\delta)^2 .
+\]
+Thus \eqn{eq:square} holds with $K=8$.
+
+In (IV), let $\ell$ be the initial lower level of the entire arc and
+$H$ the final larger root. Then $a\le\ell<H\le c$. Indeed the final
+sum of the two upper entries exceeds the initial one, which is at
+least $2\ell$. Put $T=(c-C)(c-B)$. Using the sum and product identities,
+\[
+ T=bc((a/d)^m-1)-cm\delta,\qquad
+ cZ(b)\le dT,\qquad
+ 4\Delta R_M=2\{T-Z(b)\}\ge 2(1-\ell/H)T .
+\]
+Here the inequality for $Z(b)$ follows from \eqn{eq:Z}, and the last
+identity follows by inserting $B-b=c-C+m\delta$ into the sum of squares.
+Since $(c-C)^2\le T$ and $(m\delta)^2\le2Z(b)\le2T$, all three
+squared changes are at most $8T$. Hence $K=16H/(H-\ell)$ works even
+on a subarc ending in a double root.
+
+Sorting preserves a uniform bound on labelled displacements. If each
+labelled displacement has absolute value at most $r$, at least $i$
+entries of the second list are at least the $i$th largest entry of
+the first list minus $r$. Interchanging the two lists proves the claim.
+Finally, for a subpath meeting several moves, the triangle inequality
+and Cauchy--Schwarz give
+\[
+   d(z,z')^2\le
+     \left(\sum_j\sqrt{K_j\Delta_j R_M}\right)^2
+     \le \left(\sum_j K_j\right)(R_M(z')-R_M(z)).
+\]
+The sum of the move constants is finite. By \eqn{eq:boundrank} the
+corresponding statement holds for $P$. Parametrizing by either rank
+as in Theorem~\ref{thm:path} proves the first assertion.
+
+For optimality take $(2,0)\Lle(1,1)$, a move of type (II).
+The sum must stay equal to $2$ along any monotone path, so a point
+of the path has the form $(1+v,1-v)$, $v\ge0$. Both ranks are affine
+functions of $v^2$ with nonzero slope. The prescribed parametrization
+therefore forces $v^2=1-t$, excluding every exponent greater than
+$1/2$.
+
+\subsection{A single path attaining the cubic obstruction}
+
+Use the triples $x(e),y(e)$ of Section~\ref{sec:triples} and take
+$e_j=2^{-j}/8$. Besides $x(e)\Lle y(e)$ we have $y(e)\Lle x(e/2)$.
+In fact one can pass from $y(e)$ to $x(e/2)$ by transferring
+$2u-3e/2$ from the first entry and $u+e/2$ from the second entry
+to the third. Both transfers are nonnegative and the third entry
+never exceeds either donor's final value. These are moves of type (II).
+
+Join successive points of the chain
+\[
+ x(e_0)\Lle y(e_0)\Lle x(e_1)\Lle y(e_1)\Lle\cdots
+\]
+by Theorem~\ref{thm:smooth} on consecutive intervals with right
+endpoints tending to $1$. Append the limit $(1,1,1)$ at time $1$.
+All earlier points lie below this limit by continuity of the tests.
+All entries are bounded by $3$. The quadratic rank of each intermediate
+point lies between those of the adjacent marked points, so
+\eqn{eq:quad} gives continuity at the added endpoint.
+
+Parametrize the image by $f=R_3$ or $P$. The total rank increment
+$A$ is positive. If $s_j,t_j$ are the times of $x(e_j),y(e_j)$,
+respectively, then
+\[
+  0<t_j-s_j\le 28e_j^3/A,\qquad
+  d(\gamma(s_j),\gamma(t_j))\ge e_j .
+\]
+For $\beta>1/3$ the quotient by $(t_j-s_j)^\beta$ is at least
+$(A/28)^\beta e_j^{1-3\beta}$ and tends to infinity.
+This proves the second assertion of Theorem~\ref{thm:regularity}.
+
+\section{A counterexample for general families}\label{sec:negative}
+
+In the terminology of \cite[Conjecture~16]{K08}, total positivity
+allows zero minors. We use the term \emph{totally nonnegative} for
+this condition. For a pair of functions of two variables, the ordered
+minors are the four first partial derivatives and the Jacobian
+determinant.
+
+\begin{theorem}\label{thm:negative}
+There exist $C^\infty$ functions $F,G:\R^2\to\R$ with totally
+nonnegative Jacobian everywhere, and distinct $p,q$ in the interior of
+$D_2$, with the following properties.
+\begin{enumerate}
+\item $F$ and $G$ have the same zero set $Z$, and $p,q\in Z$.
+\item Off $Z$ all five ordered minors are strictly positive. On $Z$
+both gradients vanish.
+\item No $C^1$ path from $p$ to $q$, even in $\R^2$, makes either
+$F$ or $G$ nondecreasing.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Choose weights $w_r>0$ indexed by $r\in\Q$, with $\sum_r w_r<1$.
+Define
+\[
+   h(x)=2-\sum_{r\in\Q} w_r\bigl(\pos{x-r}-\pos{3-r}\bigr),
+   \qquad u_+=\max(u,0).
+\]
+The series converges locally uniformly since each difference has
+absolute value at most $|x-3|$. The function $h$ is concave,
+nonincreasing and Lipschitz with constant at most $\sum_r w_r$.
+It has a corner at every rational $r$. Indeed, the one-sided derivatives
+are $-\sum_{s<r}w_s$ and $-\sum_{s\le r}w_s$, respectively, by dominated
+convergence of the difference quotients.
+
+Set $Z=\{(x,h(x)):x\in\R\}$, $p=(3,2)$ and $q=(4,h(4))$.
+Both points lie in the interior of $D_2$, since $1<h(4)\le2$.
+There is no $C^1$ path $(u,v)$ in $Z$ between them. The mean value
+theorem would give a point where $u'\ne0$, so $u$ would have a
+$C^1$ local inverse on an open interval. On that interval $h=v\circ
+u^{-1}$ would be $C^1$, contrary to the dense corners.
+
+We realize $Z$ by a smooth coordinatewise nondecreasing function.
+With $\theta$ as in \eqn{eq:clock}, put
+\[
+ \phi(x,y)=\sum_{r\in\Q}w_r
+ \left\{\theta(x-r)\theta(y-h(r))-
+             \theta(r-x)\theta(h(r)-y)\right\}.
+\]
+Every derivative of $\theta$ is bounded. The series and its derivatives
+of every fixed order converge uniformly, so $\phi$ is smooth. Both
+partial derivatives are nonnegative by monotonicity. On $Z$, all
+products vanish. If $y>h(x)$ all negative terms vanish, and the first
+product is positive for any rational $r<x$ sufficiently close to $x$.
+The opposite statement holds when $y<h(x)$. Consequently $\phi$ has
+the sign of $y-h(x)$.
+
+To make the Jacobian strictly positive off $Z$, set
+\[
+    H(z,t)=e^z\theta(t)-e^{-z}\theta(-t),\qquad
+    F_\alpha(x,y)=H(x,\phi(x,y))+\alpha H(y,\phi(x,y))
+       \quad(\alpha>0).
+\]
+Each $F_\alpha$ has the sign of $\phi$. Write $A_z=\partial_t H(z,\phi)$
+and $B_z=\partial_z H(z,\phi)$ at the point in question. Then $A_z\ge0$,
+and $B_z>0$ off $Z$. Both vanish on $Z$. With
+$U=H(x,\phi)$ and $V=H(y,\phi)$, the Jacobian is
+\[
+ D(U,V)=
+ \begin{pmatrix}B_x&0\\0&B_y\end{pmatrix}
+ +\begin{pmatrix}A_x\\ A_y\end{pmatrix}
+   \begin{pmatrix}\phi_x&\phi_y\end{pmatrix}.
+\]
+Its determinant $B_xB_y+B_x A_y\phi_y+B_y A_x\phi_x$ is strictly
+positive off $Z$. For $0<\alpha<\beta$, passage to $(F_\alpha,F_\beta)$
+multiplies this determinant by $\beta-\alpha$ and makes all four
+entries strictly positive off $Z$. Take $\alpha=1$, $\beta=2$.
+Monotonicity of either function along the path would force its value
+to remain zero, which would place the path in $Z$.
+\end{proof}
+
+The obstruction concerns differentiability. The graph segment itself
+gives a Lipschitz path, with both functions constant. Even finitely
+many $C^1$ pieces would be impossible. Composing each piece with
+\eqn{eq:clock} and joining them would produce a $C^1$ path.
+
+\clearpage
+\section{Formal verification}\label{sec:formal}
+
+The formal proofs use Lean~4.24.0 and Mathlib v4.24.0. Check the
+four accompanying files separately, since they share declarations.
+The file \lean{KlemesSmooth.lean} proves finite generation and smooth
+interpolation. Its declaration \lean{KL.smooth_logarithmic_path}
+expands the logarithmic tests and also gives monotonicity of every
+coefficient in
+\[
+           \prod_{i=1}^n\sum_{j=0}^r\frac{(\gamma_i(t)w)^j}{j!}
+           \qquad(r\ge1).
+\]
+The last assertion uses the coefficient comparison in \cite{Comp}.
+The proof of smooth interpolation for the logarithmic tests is
+independent of this comparison. The file \lean{KlemesPaths.lean}
+contains the cubic estimates, affine parametrizations and sharpness
+examples. The two sharp exponents in Theorem~\ref{thm:regularity} are proved
+in \lean{KlemesRegularity.lean}. The smooth counterexample of Theorem~\ref{thm:negative} is
+\lean{Klemes.smooth_pair_counterexample} in the file
+\lean{KlemesCounterexamples.lean}.
+The table uses the namespace \lean{KL}.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.02}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.37\linewidth}>{\raggedright\arraybackslash}p{0.59\linewidth}@{}}
+\toprule
+Result & Lean declarations\\
+\midrule
+Smooth interpolation
+  &\lean{smooth_monotone_path}, \lean{smooth_logarithmic_path}\\
+Repeated root and sorting
+  &\lean{root_arc}, \lean{Smooth.Arc.stable}\\
+Finite generation and move bounds
+  &\lean{L_iff_short_chain}, \lean{short_chain_of_L}, \lean{short_chain_equal_sum}\\
+Lower bounds
+  &\lean{exact_zero_chain}, \lean{exact_probability_chain}\\
+Primitive and slope estimate
+  &\lean{area_high}, \lean{area_deriv}, \lean{gap_slope_lower}\\
+Quadratic rank
+  &\lean{cubic_rank_bound}, \lean{quadRank_lt}\\
+Product rank
+  &\lean{quadRank_le_firstRank}, \lean{cubic_firstRank_bound}\\
+Affine parameterizations
+  &\lean{continuous_path_by_rank}, \lean{continuous_path_rank}, \lean{holder_path}, \lean{affine_path_bound}\\
+Cubic asymptotics
+  &\lean{Sharp.asymptotic}, \lean{Sharp.upward_asymptotic},
+    \lean{Sharp.choose_k}, \lean{Sharp.choose_gap}, \lean{Upward.choose}\\
+Sharpness for $R_M$
+  &\lean{cubic_counterexample_equal_product},
+    \lean{optimal_cubic_constant}\\
+Sharpness for $P$
+  &\lean{product_counterexample}, \lean{optimal_product_constant}\\
+Directional bounds for $R_M$
+  &\lean{optimal_upward_constant}, \lean{optimal_downward_constant}\\
+Directional bounds for $P$
+  &\lean{optimal_product_upward_constant}, \lean{optimal_product_downward_constant}\\
+Increasing-coordinate examples
+  &\lean{cubic_upward_counterexample}, \lean{product_upward_counterexample}\\
+Exponent for both ranks
+  &\lean{rank_exponent_sharp}\\
+Choice of a path
+  &\lean{half_holder_path}, \lean{square_path_sharp}\\
+A fixed path for either rank
+  &\lean{single_path_sharp_quadRank}, \lean{single_path_sharp_firstRank}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Some intermediate arguments differ. The formal proof of
+\eqn{eq:asym} uses finite differences of the first derivative and
+an explicit primitive. The formal proof of Theorem~\ref{thm:path}
+also gives a construction by maximal chains. Its product estimate uses the
+coefficient theorem of \cite{Comp}. The development of the
+mathematical arguments, the formal proofs and the manuscript involved
+substantial use of generative AI tools.
+
+\begin{thebibliography}{9}
+
+\bibitem{Brady}
+Z.~Brady, \emph{Inequalities and higher order convexity}, 2011,
+\href{https://arxiv.org/abs/1108.5249}{arXiv:1108.5249}.
+
+\bibitem{K08}
+I.~\Klemes, \emph{Symmetric polynomials, $p$-norm inequalities, and
+certain functionals related to majorization}, 2008,
+\href{https://arxiv.org/abs/0806.2686}{arXiv:0806.2686}.
+
+\bibitem{K11}
+I.~\Klemes, \emph{Symmetric polynomials and $\ell^p$ inequalities for
+certain intervals of $p$}, Houston J. Math. \textbf{37} (2011), no.~1,
+285--295. Preprint \href{https://arxiv.org/abs/1002.3938v2}{arXiv:1002.3938v2}.
+
+\bibitem{Comp}
+Z.~Yin, \emph{Coefficientwise comparison of products of truncated
+exponentials}, companion manuscript, 2026.
+\href{https://github.com/mathinfty/klemes-orders/blob/8b4f5df423c05a031f296b6876d67b85d76d1bb6/lean/KlemesCore.lean}{Formal proof of the main comparison}.
+
+\end{thebibliography}
+\end{document}

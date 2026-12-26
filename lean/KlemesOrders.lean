@@ -4438,7 +4438,7 @@ end KL
 #print axioms KL.scale_F
 end
 
-/- ======== 36   KLModeLower ======== -/
+/- ======== 36   KLModeLowerExplicit ======== -/
 
 /-!
 # Lower bounds at an exact slope
@@ -4567,13 +4567,16 @@ private lemma summand {y : List ℝ} {u : ℝ} (hu : 0 ≤ u) (hy : NN y) (r j i
 
 private lemma aux {y : List ℝ} (hy : ∀ u ∈ y, 0 < u) {l U : ℝ}
     (hl : 0 < l) (hU : l ≤ U) :
-    ∃ B : ℝ, 0 < B ∧ ∀ t ∈ Set.Icc l U, ∀ k r : ℕ, 1 ≤ r →
+    0 < (y.map fun u => (1+u/l)*(1+U/u)).prod ∧
+    ∀ t ∈ Set.Icc l U, ∀ k r : ℕ, 1 ≤ r →
       modalDegree r y t ≤ k → k ≤ total r y t →
       Real.exp ((r:ℝ)*Psi y t/t) ≤
-        ((r:ℝ)+1)^(4*y.length) * B * (F k r y * ((r:ℝ)/t)^k) := by
+        ((r:ℝ)+1)^(4*y.length) * (y.map fun u => (1+u/l)*(1+U/u)).prod *
+        (F k r y * ((r:ℝ)/t)^k) := by
   induction y with
   | nil =>
-    refine ⟨1,one_pos,fun t _ k r _ _ hhi => ?_⟩
+    simp only [List.map_nil,List.prod_nil]
+    refine ⟨one_pos,fun t _ k r _ _ hhi => ?_⟩
     have hk : k = 0 := Nat.eq_zero_of_le_zero hhi
     simp [hk,Psi,F,gen]
   | cons u y ih =>
@@ -4581,8 +4584,9 @@ private lemma aux {y : List ℝ} (hy : ∀ u ∈ y, 0 < u) {l U : ℝ}
     have hy' : ∀ v ∈ y, 0 < v := fun v hv => hy v (List.mem_cons_of_mem _ hv)
     have hnn : NN y := fun v hv => (hy' v hv).le
     have hU0 := hl.trans_le hU
-    obtain ⟨B,hB,h⟩ := ih hy'
-    refine ⟨((1+u/l)*(1+U/u))*B,by positivity,?_⟩
+    obtain ⟨hB,h⟩ := ih hy'
+    simp only [List.map_cons,List.prod_cons]
+    refine ⟨mul_pos (by positivity) hB,?_⟩
     intro t ht k r hr hlo hhi
     have ht0 := hl.trans_le ht.1
     change mode r (u/t) + modalDegree r y t ≤ k at hlo
@@ -4604,14 +4608,16 @@ end UpperRounding
 
 /-- At a slope equal to k/r, the single term of degree k controls the
 exponential rate with a uniform loss of order at most (1+r)^(4n). -/
-theorem lower_cost {y : List ℝ} (hy : ∀ u ∈ y, 0 < u) {l U : ℝ}
+theorem lower_cost_explicit {y : List ℝ} (hy : ∀ u ∈ y, 0 < u) {l U : ℝ}
     (hl : 0 < l) (hU : l ≤ U) :
-    ∃ (m : ℕ) (B : ℝ), 0 < B ∧ ∀ t ∈ Set.Icc l U, ∀ k r : ℕ, 1 ≤ r →
+    0 < (y.map fun u => (1+u/l)*(1+U/u)).prod ∧
+    ∀ t ∈ Set.Icc l U, ∀ k r : ℕ, 1 ≤ r →
       (r:ℝ) * modalSlope y t = (k:ℝ) →
       Real.exp ((r:ℝ)*Psi y t/t) ≤
-        ((r:ℝ)+1)^m * B * (F k r y * ((r:ℝ)/t)^k) := by
-  obtain ⟨B,hB,h⟩ := UpperRounding.aux hy hl hU
-  refine ⟨4*y.length,B,hB,?_⟩
+        ((r:ℝ)+1)^(4*y.length) * (y.map fun u => (1+u/l)*(1+U/u)).prod *
+        (F k r y * ((r:ℝ)/t)^k) := by
+  obtain ⟨hB,h⟩ := UpperRounding.aux hy hl hU
+  refine ⟨hB,?_⟩
   intro t ht k r hr he
   have hnn : NN y := fun u hu => (hy u hu).le
   have h₁ := (modalDegree_bounds hnn (hl.trans_le ht.1) r).2
@@ -4619,8 +4625,18 @@ theorem lower_cost {y : List ℝ} (hy : ∀ u ∈ y, 0 < u) {l U : ℝ}
   rw [he] at h₁ h₂
   exact h t ht k r hr (Nat.cast_le.mp h₁) (Nat.cast_le.mp h₂)
 
+/-- The version with an unspecified polynomial loss. -/
+theorem lower_cost {y : List ℝ} (hy : ∀ u ∈ y, 0 < u) {l U : ℝ}
+    (hl : 0 < l) (hU : l ≤ U) :
+    ∃ (m : ℕ) (B : ℝ), 0 < B ∧ ∀ t ∈ Set.Icc l U, ∀ k r : ℕ, 1 ≤ r →
+      (r:ℝ) * modalSlope y t = (k:ℝ) →
+      Real.exp ((r:ℝ)*Psi y t/t) ≤
+        ((r:ℝ)+1)^m * B * (F k r y * ((r:ℝ)/t)^k) := by
+  exact ⟨4*y.length,(y.map fun u => (1+u/l)*(1+U/u)).prod,lower_cost_explicit hy hl hU⟩
+
 end KL
 
+#print axioms KL.lower_cost_explicit
 #print axioms KL.lower_cost
 end
 
@@ -8722,4 +8738,137 @@ theorem no_finite_prob_scores_of_four_le {n : ℕ} (hn : 4 ≤ n) (k : ℕ)
 #print axioms no_finite_prob_scores_of_four_le
 
 end KL
+end
+
+/- ======== 64   KLUniversalPos ======== -/
+
+/-!
+# Positive schedules for sparse tests
+
+An involution on the natural numbers restricts to an involution on the
+positive integers if it fixes zero. Replacing the orbit of zero by fixed
+points changes at most two indices and preserves density in every tail.
+-/
+
+noncomputable section
+namespace KL
+
+/-- There is a single involution fixing zero whose selected slopes are
+dense in every tail of the allowed cutoffs. -/
+theorem positive_dense_schedule (S : ℕ → Prop) (hs : ∀ N : ℕ, ∃ r ≥ N, S r) :
+    ∃ f : ℕ → ℕ, Function.Involutive f ∧ f 0 = 0 ∧
+      DenseSlopes (fun k r => S r ∧ k = f r) := by
+  obtain ⟨g,hi,hd⟩ := exists_involutive_schedule S hs
+  let f := fun j : ℕ => if j = 0 ∨ j = g 0 then j else g j
+  refine ⟨f,?_,by simp [f],?_⟩
+  · intro j
+    by_cases hj : j = 0 ∨ j = g 0
+    · simp only [f, if_pos hj]
+    · have hgj : ¬ (g j = 0 ∨ g j = g 0) := by
+        rintro (h|h)
+        · exact hj (Or.inr ((hi j).symm.trans (congrArg g h)))
+        · exact hj (Or.inl (hi.injective h))
+      simp only [f, if_neg hj, if_neg hgj, hi j]
+  · intro a b ha hab R
+    obtain ⟨k,r,hr,hka,hkb,hS,hk⟩ := hd a b ha hab (max R (g 0 + 1))
+    have hr' : g 0 + 1 ≤ r := (le_max_right _ _).trans hr
+    have hn : ¬ (r = 0 ∨ r = g 0) := by omega
+    exact ⟨k,r,(le_max_left _ _).trans hr,hka,hkb,hS,by simpa only [f,if_neg hn] using hk⟩
+
+/-- One positive degree per positive cutoff suffices simultaneously for
+all finite lists and all infinite nonnegative sequences. -/
+theorem positive_involutive_schedule (S : ℕ → Prop) (hs : ∀ N : ℕ, ∃ r ≥ N, S r) :
+    ∃ f : ℕ → ℕ, Function.Involutive f ∧ f 0 = 0 ∧
+      (∀ x y : List ℝ, NN x → NN y →
+        (L x y ↔ ∀ r : ℕ, 1 ≤ r → S r → F (f r) r x ≤ F (f r) r y)) ∧
+      (∀ x y : ℕ → ℝ, InfNN x → InfNN y →
+        (InfL x y ↔ ∀ r : ℕ, 1 ≤ r → S r →
+          ∀ z : ℝ, (∀ m, F (f r) r (pref y m) ≤ z) → ∀ n, F (f r) r (pref x n) ≤ z)) := by
+  obtain ⟨f,hi,h0,hd⟩ := positive_dense_schedule S hs
+  refine ⟨f,hi,h0,?_,?_⟩
+  · intro x y hx hy
+    rw [L_iff_FOrder hx hy, sample_iff hd hx hy]
+    exact ⟨fun h r hr hs => h (f r) r hr ⟨hs,rfl⟩,by
+      rintro h _ r hr ⟨hs,rfl⟩
+      exact h r hr hs⟩
+  · intro x y hx hy
+    rw [InfL_iff_InfF hx hy,inf_sample_iff hd hx hy]
+    exact ⟨fun h r hr hs => h (f r) r hr ⟨hs,rfl⟩,by
+      rintro h _ r hr ⟨hs,rfl⟩
+      exact h r hr hs⟩
+
+end KL
+
+#print axioms KL.positive_dense_schedule
+#print axioms KL.positive_involutive_schedule
+end
+
+/- ======== 65   KLWindowNear ======== -/
+
+/-!
+# Exponential separation up to the modal slope
+
+One exponential rate works on every closed subinterval of a left
+neighborhood of the modal slope. Only the cutoff needs to increase
+as the upper endpoint approaches the slope.
+-/
+
+noncomputable section
+namespace KL
+open Real
+
+/-- One rate and one lower endpoint work for every upper endpoint
+strictly below the modal slope. -/
+theorem uniform_window_below {x : List ℝ} {t z : ℝ}
+    (hx : NN x) (ht : 0 < t) (hz : 0 ≤ z) (hgap : z < Psi x t) :
+    ∃ a ε : ℝ, 0 < a ∧ a < modalSlope x t ∧ 0 < ε ∧
+      ∀ b : ℝ, a < b → b < modalSlope x t →
+        ∃ R : ℕ, 1 ≤ R ∧ ∀ k r : ℕ, R ≤ r → a * r < (k:ℝ) → (k:ℝ) < b * r →
+          ∀ y : List ℝ, NN y → Psi y t ≤ z → exp (ε*k) * F k r y < F k r x := by
+  obtain ⟨z',hzz,hzx⟩ := exists_between hgap
+  obtain ⟨c,hc,S,hS⟩ := separation_cross hx ht hzx (2*x.length) (modalCost_pos hx ht)
+  have hp : ∃ u ∈ x, 0 < u := by
+    by_contra! hn
+    have he := List.sum_eq_zero (l := x) (fun u hu => le_antisymm (hn u hu) (hx u hu))
+    exact (hz.trans_lt (hgap.trans_le (Psi_sumBound x ht))).ne' he
+  obtain ⟨a,ha,haα,h⟩ := slope_bridge hx ht hp hz hzz
+  obtain ⟨N,hN⟩ := h S
+  refine ⟨a,c / ((x.length:ℝ)+1),ha,haα,by positivity,?_⟩
+  intro b _ hb
+  obtain ⟨R,hR⟩ := exists_nat_gt ((x.length:ℝ)/(modalSlope x t-b))
+  refine ⟨max N (R+1),le_trans (Nat.succ_pos _) (le_max_right _ _),?_⟩
+  intro k r hr hka hkb y hy hyt
+  obtain ⟨hNr,hRr⟩ := max_le_iff.mp hr
+  have hk : k ≤ modalDegree r x t := by
+    apply Nat.cast_le (α := ℝ) |>.mp
+    apply le_trans _ (modalDegree_bounds hx ht r).1
+    have hu := (div_lt_iff₀ (sub_pos.mpr hb)).mp
+      (hR.trans_le (Nat.cast_le.mpr (Nat.le_of_lt hRr)))
+    linarith only [hkb,hu]
+  obtain ⟨s,hs,hsp,hsr,hscale,hlo,hhi⟩ := hN k r hNr hka hk
+  exact transfer_gap hx hy ht hc hsp hsr hlo hhi
+    (hS s hs hsp r (hsp.trans hsr) y hy
+      ((mul_le_mul_of_nonneg_left hyt (Nat.cast_nonneg _)).trans hscale))
+
+/-- The entire window can lie strictly between a prescribed lower
+threshold and the modal slope. -/
+theorem uniform_window_near {x : List ℝ} {t z L : ℝ}
+    (hx : NN x) (ht : 0 < t) (hz : 0 ≤ z) (hgap : z < Psi x t)
+    (hL : L < modalSlope x t) :
+    ∃ a b ε : ℝ, 0 < a ∧ L < a ∧ a < b ∧ b < modalSlope x t ∧ 0 < ε ∧
+      ∃ R : ℕ, 1 ≤ R ∧ ∀ k r : ℕ, R ≤ r → a * r < (k:ℝ) → (k:ℝ) < b * r →
+        ∀ y : List ℝ, NN y → Psi y t ≤ z → exp (ε*k) * F k r y < F k r x := by
+  obtain ⟨c,ε,hc,hcα,hε,h⟩ := uniform_window_below hx ht hz hgap
+  obtain ⟨a,ha,haα⟩ := exists_between (max_lt hcα hL)
+  obtain ⟨hca,hLa⟩ := max_lt_iff.mp ha
+  obtain ⟨b,hab,hbα⟩ := exists_between haα
+  obtain ⟨R,hR,hsep⟩ := h b (hca.trans hab) hbα
+  refine ⟨a,b,ε,hc.trans hca,hLa,hab,hbα,hε,R,hR,?_⟩
+  intro k r hr hka hkb
+  exact hsep k r hr ((mul_le_mul_of_nonneg_right hca.le (Nat.cast_nonneg _)).trans_lt hka) hkb
+
+end KL
+
+#print axioms KL.uniform_window_below
+#print axioms KL.uniform_window_near
 end

@@ -1,17 +1,19 @@
 Lean (version 4.24.0, x86_64-unknown-linux-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
 Mathlib f897ebcf72cd16f89ab4577d0c826cd14afaafc7
-Command: lean -j2 -t0 KlemesCounterexamples.lean
-Source SHA256: 7d8959def0d0c33edee8db93154bcaa92dfba4fc513f2908a640f533bb51e726
-Source: 788 lines; 15 direct Mathlib imports
+Command: lean -j1 -t0 KlemesCounterexamples.lean
+Source SHA256: 791a536f1ef45768cb1b40b56a94967532ac137fc27b76aa860cac3d27534648
+Source: 935 lines; 15 direct Mathlib imports
 
 'Klemes.counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Klemes.Pair.family' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Klemes.pair_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Klemes.Pair.smooth_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Klemes.smooth_pair_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
 'KlemesGradient.at_point' depends on axioms: [propext, Classical.choice, Quot.sound]
 'KlemesGradient.negative_det' depends on axioms: [propext, Classical.choice, Quot.sound]
 'KlemesGradient.counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 Lean exit code: 0
-Distinct axiom reports: 6
-Wall time in seconds: 31.05
+Distinct axiom reports: 8
+Wall time in seconds: 85.35
 PASS

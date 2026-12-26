@@ -23,7 +23,8 @@ CORE = {"KL.klemes_equivalence", "KL.klemes_explicit", "KL.klemes_original",
 FULL = {"KL.exact_sampling_criterion", "KL.exact_probability_criterion",
         "KL.InfL_iff_InfF", "KL.occupancy_schedule", "KL.Rational.check_iff_FOrder",
         "KL.no_finite_prob_scores_strict", "KL.no_finite_scores_strict",
-        "KL.sharp_sampling_two", "KL.probability_sampling_three"}
+        "KL.sharp_sampling_two", "KL.probability_sampling_three",
+        "KL.uniform_window_near", "KL.positive_involutive_schedule", "KL.lower_cost_explicit"}
 
 
 def check_env(cache):
@@ -60,21 +61,21 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", type=Path)
     targets = ap.add_mutually_exclusive_group()
-    for name in ("core","counter","nesting","paths"):
+    for name in ("core","counter","nesting","paths","fixed","smooth","regularity"):
         targets.add_argument("--" + name, action="store_true")
     targets.add_argument("--all", action="store_true")
     ap.add_argument("--jobs", type=int, default=2)
     ap.add_argument("--out", type=Path, default=ROOT/"audit")
     args = ap.parse_args()
     if args.all:
-        for option in (["--core"], [], ["--counter"], ["--nesting"], ["--paths"]):
+        for option in (["--core"], [], ["--counter"], ["--nesting"], ["--paths"], ["--fixed"], ["--smooth"], ["--regularity"]):
             cmd = [sys.executable, str(ROOT/"verify.py"), "--jobs", str(args.jobs), "--out", str(args.out)] + option
             if args.cache:
                 cmd += ["--cache", str(args.cache)]
             if subprocess.call(cmd):
                 return 1
         return 0
-    src = ROOT/"lean"/("KlemesNesting.lean" if args.nesting else "KlemesPaths.lean" if args.paths else "KlemesCounterexamples.lean" if args.counter else "KlemesCore.lean" if args.core else "KlemesOrders.lean")
+    src = ROOT/"lean"/("KlemesRegularity.lean" if args.regularity else "KlemesSmooth.lean" if args.smooth else "KlemesFixed.lean" if args.fixed else "KlemesNesting.lean" if args.nesting else "KlemesPaths.lean" if args.paths else "KlemesCounterexamples.lean" if args.counter else "KlemesCore.lean" if args.core else "KlemesOrders.lean")
     args.out.mkdir(parents=True,exist_ok=True)
     report = args.out/(src.stem+".log")
     data = src.read_bytes()
@@ -118,13 +119,29 @@ def main():
     expected = CORE if args.core else CORE | FULL
     if args.counter:
         expected = {"Klemes.counterexample", "Klemes.Pair.family", "Klemes.pair_counterexample",
-                    "KlemesGradient.negative_det", "KlemesGradient.counterexample"}
+                    "KlemesGradient.negative_det", "KlemesGradient.counterexample",
+                    "Klemes.smooth_pair_counterexample","Klemes.Pair.smooth_family"}
+    if args.smooth:
+        expected = {"KL.smooth_logarithmic_path", "KL.smooth_coefficient_path", "KL.root_arc",
+                    "KL.L_iff_short_chain","KL.short_chain_equal_sum","KL.short_chain_of_L",
+                    "KL.smooth_monotone_path", "KL.Smooth.rich",
+                    "KL.exact_zero_chain","KL.exact_probability_chain"}
+    if args.regularity:
+        expected = {"KL.half_holder_path","KL.square_path_sharp",
+                    "KL.single_path_sharp_quadRank","KL.single_path_sharp_firstRank",
+                    "KL.Square.travel_of_L","KL.Matched.sorted"}
+    if args.fixed:
+        expected = {"KL.Section.fixed_disconnected", "KL.Section.fixed_no_path",
+                    "KL.Quartic.fixed_three_no_path", "KL.Fold.fixed_eight_no_path",
+                    "KL.Thirteen.obstruction", "KL.Section.Example.stable"}
     if args.nesting:
         expected = {"KL.two_even_implies_one", "KL.two_implies_one", "KL.two_even_finite",
                     "KL.one_not_two","KL.smaller_not_larger","KL.smaller_not_larger_dim"}
     if args.paths:
-        expected = {"KL.holder_path", "KL.rank_exponent_sharp", "KL.continuous_path_rank",
-                    "KL.optimal_cubic_constant", "KL.cubic_firstRank_bound", "KL.optimal_product_constant"}
+        expected = {"KL.holder_path", "KL.affine_path_bound", "KL.rank_exponent_sharp", "KL.continuous_path_rank",
+                    "KL.optimal_cubic_constant", "KL.cubic_firstRank_bound", "KL.optimal_product_constant",
+                    "KL.optimal_upward_constant", "KL.optimal_downward_constant",
+                    "KL.optimal_product_upward_constant", "KL.optimal_product_downward_constant"}
     if not expected <= checked.keys():
         failures.append("Missing reports: "+str(sorted(expected - checked.keys())))
     if len(re.findall(r"^#print axioms ",s,re.M)) != len(checked):

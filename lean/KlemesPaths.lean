@@ -3557,14 +3557,14 @@ private lemma mono_interval {f g : ℝ → ℝ} {h : ℝ}
   apply sub_nonneg.mp
   simpa using (le_div_iff₀ (sub_pos.mpr hab)).mp h0
 
-private lemma cubic_mvt {F G H : ℝ → ℝ} {h : ℝ} (hh : 0 < h)
+private lemma cubic_mvt {F G H : ℝ → ℝ} {h κ : ℝ} (hh : 0 < h)
     (hf : ContinuousOn F (Icc 0 h)) (hg : ContinuousOn G (Icc 0 h))
     (hfg : ∀ s ∈ Ioo (0:ℝ) h, HasDerivAt F (G s) s)
     (hgh : ∀ s ∈ Ioo (0:ℝ) h, HasDerivAt G (H s) s)
     (hgn : ∀ s ∈ Icc (0:ℝ) h, 0 ≤ G s)
-    (hsgn : (∀ s ∈ Ioo (0:ℝ) h, 2*s ≤ H s) ∨
-            (∀ s ∈ Ioo (0:ℝ) h, H s ≤ -(2*s))) :
-    h^3 ≤ 3 * (F h - F 0) := by
+    (hsgn : (κ = 1 ∧ ∀ s ∈ Ioo (0:ℝ) h, 2*s ≤ H s) ∨
+            (κ = 2 ∧ ∀ s ∈ Ioo (0:ℝ) h, H s ≤ -(2*s))) :
+    κ*h^3 ≤ 3 * (F h - F 0) := by
   have h0 := left_mem_Icc.mpr hh.le
   have h1 := right_mem_Icc.mpr hh.le
   have hd₂ (s : ℝ) : HasDerivAt (fun v : ℝ => v^2) (2*s) s := by
@@ -3572,7 +3572,7 @@ private lemma cubic_mvt {F G H : ℝ → ℝ} {h : ℝ} (hh : 0 < h)
   have hd₃ (s : ℝ) : HasDerivAt (fun v : ℝ => v^3/3) (s^2) s := by
     apply ((hasDerivAt_pow 3 s).div_const 3).congr_deriv
     norm_num
-  rcases hsgn with hp|hn
+  rcases hsgn with ⟨rfl,hp⟩|⟨rfl,hn⟩
   · have hmono : MonotoneOn (fun s => G s - s^2) (Icc 0 h) :=
       mono_interval (g := fun s => H s - 2*s) (hg.sub (continuousOn_id.pow 2))
         (fun s hs => (hgh s hs).fun_sub (hd₂ s)) (fun s hs => sub_nonneg.mpr (hp s hs))
@@ -3599,18 +3599,18 @@ private lemma cubic_mvt {F G H : ℝ → ℝ} {h : ℝ} (hh : 0 < h)
       intro s hs
       have hc := hmono (Ioo_subset_Icc_self hs) h1 hs.2.le
       linarith only [hc,hgn h h1]
-    linarith only [hm h0 h1 hh.le,pow_pos hh 3]
+    linarith only [hm h0 h1 hh.le]
 
-private lemma symmetric_area {A D E : ℝ → ℝ} {m h M : ℝ}
+private lemma symmetric_area {A D E : ℝ → ℝ} {m h M κ : ℝ}
     (ha : 0 ≤ m-h) (hh : 0 < h) (hb : m+h ≤ M)
     (hc : ContinuousOn A (Ici 0)) (hd : ContinuousOn D (Ici 0))
     (had : ∀ t : ℝ, 0 < t → HasDerivAt A (D t) t)
     (hde : ∀ t : ℝ, 0 < t → HasDerivAt D (E t) t)
     (hmono : MonotoneOn A (Ici 0)) (hz : A 0 = 0)
     (hpos : ∀ t : ℝ, 0 ≤ t → 0 ≤ D t)
-    (hsgn : (∀ s ∈ Ioo (0:ℝ) h, 2*s ≤ M*(E (m+s)-E (m-s))) ∨
-            (∀ s ∈ Ioo (0:ℝ) h, M*(E (m+s)-E (m-s)) ≤ -(2*s))) :
-    h^3 ≤ 3*M*A M := by
+    (hsgn : (κ = 1 ∧ ∀ s ∈ Ioo (0:ℝ) h, 2*s ≤ M*(E (m+s)-E (m-s))) ∨
+            (κ = 2 ∧ ∀ s ∈ Ioo (0:ℝ) h, M*(E (m+s)-E (m-s)) ≤ -(2*s))) :
+    κ*h^3 ≤ 3*M*A M := by
   let F := fun s => M*(A (m+s) - A (m-s))
   let G := fun s => M*(D (m+s) + D (m-s))
   let H := fun s => M*(E (m+s) - E (m-s))
@@ -3656,10 +3656,10 @@ private lemma symmetric_area {A D E : ℝ → ℝ} {m h M : ℝ}
 variable {n : ℕ} {x y : Fin n → ℝ} {M : ℝ}
 
 /-- A coordinate estimate independent of the number of entries. -/
-theorem cubic_rank_bound (i : Fin n) (hx : ∀ j, 0 ≤ x j) (hy : ∀ j, 0 ≤ y j)
+theorem cubic_rank_sides (i : Fin n) (hx : ∀ j, 0 ≤ x j) (hy : ∀ j, 0 ≤ y j)
     (hxs : Antitone x) (hys : Antitone y) (hl : L (ofFn x) (ofFn y))
     (hxm : ∀ j, x j ≤ M) (hym : ∀ j, y j ≤ M) :
-    |x i - y i|^3 ≤ 24*M*(quadRank M y - quadRank M x) := by
+    (if x i ≤ y i then 2 else 1)*|x i - y i|^3 ≤ 24*M*(quadRank M y - quadRank M x) := by
   let a := min (x i) (y i)
   let b := max (x i) (y i)
   let m := (a+b)/2
@@ -3703,11 +3703,13 @@ theorem cubic_rank_bound (i : Fin n) (hx : ∀ j, 0 ≤ x j) (hy : ∀ j, 0 ≤ 
   have hc : ContinuousOn A (Ici 0) := (area_cont hnny).sub (area_cont hnnx)
   have hd (t : ℝ) (ht : 0 < t) : HasDerivAt A (gap x y t) t :=
     (area_deriv _ ht).fun_sub (area_deriv _ ht)
+  let κ : ℝ := if x i ≤ y i then 2 else 1
   have hsgn :
-      (∀ s ∈ Ioo (0:ℝ) h, 2*s ≤ M*(gapSlope x y (m+s)-gapSlope x y (m-s))) ∨
-      (∀ s ∈ Ioo (0:ℝ) h, M*(gapSlope x y (m+s)-gapSlope x y (m-s)) ≤ -(2*s)) := by
-    rcases le_total (x i) (y i) with hxy|hxy
+      (κ = 1 ∧ ∀ s ∈ Ioo (0:ℝ) h, 2*s ≤ M*(gapSlope x y (m+s)-gapSlope x y (m-s))) ∨
+      (κ = 2 ∧ ∀ s ∈ Ioo (0:ℝ) h, M*(gapSlope x y (m+s)-gapSlope x y (m-s)) ≤ -(2*s)) := by
+    rcases le_or_gt (x i) (y i) with hxy|hxy
     · right
+      refine ⟨by simp [κ,hxy],?_⟩
       intro s hs
       have ex : m-h = x i := em.trans (min_eq_left hxy)
       have ey : m+h = y i := ep.trans (max_eq_right hxy)
@@ -3716,9 +3718,10 @@ theorem cubic_rank_bound (i : Fin n) (hx : ∀ j, 0 ≤ x j) (hy : ∀ j, 0 ≤ 
         (by linarith only [ex,hs.2]) (by linarith only [ey,hs.2]) (hym i)
       linarith only [hq]
     · left
+      refine ⟨by simp [κ,hxy.not_ge],?_⟩
       intro s hs
-      have ex : m-h = y i := em.trans (min_eq_right hxy)
-      have ey : m+h = x i := ep.trans (max_eq_left hxy)
+      have ex : m-h = y i := em.trans (min_eq_right hxy.le)
+      have ey : m+h = x i := ep.trans (max_eq_left hxy.le)
       have hq := gap_slope_lower (s := m-s) (t := m+s) i hys hxs
         (by linarith only [hs.2,em,ha]) (by linarith only [hs.1])
         (by linarith only [ex,hs.2]) (by linarith only [ey,hs.2]) (hxm i)
@@ -3727,9 +3730,37 @@ theorem cubic_rank_bound (i : Fin n) (hx : ∀ j, 0 ≤ x j) (hy : ∀ j, 0 ≤ 
   have hbound := symmetric_area (m := m) (ha.trans_eq em.symm) hh (ep.le.trans hb)
     hc (gap_cont hx hy) hd (fun t ht => gap_deriv x y ht) hmono hz
     (fun _ ht => gap_nonneg hx hy hl ht) hsgn
+  unfold κ at hbound
   linarith only [hbound]
 
+theorem cubic_rank_bound (i : Fin n) (hx : ∀ j, 0 ≤ x j) (hy : ∀ j, 0 ≤ y j)
+    (hxs : Antitone x) (hys : Antitone y) (hl : L (ofFn x) (ofFn y))
+    (hxm : ∀ j, x j ≤ M) (hym : ∀ j, y j ≤ M) :
+    |x i - y i|^3 ≤ 24*M*(quadRank M y - quadRank M x) := by
+  have h := cubic_rank_sides i hx hy hxs hys hl hxm hym
+  split at h
+  · linarith only [h,show 0 ≤ |x i - y i|^3 by positivity]
+  simpa only [one_mul] using h
+
+/-- Moving upward in a sorted coordinate costs twice as much, in the
+uniform estimate, as moving downward. -/
+theorem cubic_upward_bound (i : Fin n) (hx : ∀ j, 0 ≤ x j) (hy : ∀ j, 0 ≤ y j)
+    (hxs : Antitone x) (hys : Antitone y) (hl : L (ofFn x) (ofFn y))
+    (hxm : ∀ j, x j ≤ M) (hym : ∀ j, y j ≤ M) :
+    (y i - x i)^3 ≤ 12*M*(quadRank M y - quadRank M x) := by
+  have h := cubic_rank_sides i hx hy hxs hys hl hxm hym
+  split at h
+  next hxy =>
+    rw [abs_of_nonpos (sub_nonpos.mpr hxy)] at h
+    linarith only [h]
+  next hxy =>
+    have hp := pow_pos (sub_pos.mpr (not_le.mp hxy)) 3
+    rw [abs_of_pos (sub_pos.mpr (not_le.mp hxy))] at h
+    linarith only [h,hp]
+
 end KL
+
+#print axioms KL.cubic_upward_bound
 
 #print axioms KL.cubic_rank_bound
 end
@@ -4675,7 +4706,7 @@ variable {k : ℕ} {s : ℝ}
 def row (m n p : ℕ) (a b c : ℝ) :=
   (replicate m a ++ replicate n b) ++ replicate p c
 
-private lemma row_struct {m n p N j : ℕ} {a b c M : ℝ}
+lemma row_struct {m n p N j : ℕ} {a b c M : ℝ}
     (hn : m+n+p = N) (hj : m ≤ j) (hj' : j < m+n)
     (hc : 0 < c) (hcb : c ≤ b) (hba : b ≤ a) (ha : a ≤ M)
     (i : Fin N) (hi : i.val = j) :
@@ -4800,9 +4831,10 @@ open Filter Topology Set
 
 private def base (k : ℕ) : ℝ := (k:ℝ)*((k:ℝ)-1)/2
 
-private def rem : ℕ → ℝ → ℝ
-  | 0, _ => 0
-  | k+1, s => (1+s)*rem k s + base k
+private def rem : ℕ → ℝ → ℝ :=
+  Nat.rec (motive := fun _ => ℝ → ℝ) (fun _ => 0) (fun k r s => (1+s)*r s + base k)
+
+private lemma rem_succ (k : ℕ) (s : ℝ) : rem (k+1) s = (1+s)*rem k s + base k := rfl
 
 private def second (k : ℕ) (s : ℝ) := base k + s*rem k s
 private def first (k : ℕ) (s : ℝ) := (k:ℝ) + s*second k s
@@ -4815,7 +4847,7 @@ private lemma rem_zero (k : ℕ) :
   induction k with
   | zero => simp [rem]
   | succ k ih =>
-    rw [rem,ih,base,Nat.cast_succ]
+    rw [rem_succ,ih,base,Nat.cast_succ]
     ring
 
 private lemma rem_cont (k : ℕ) : Continuous (rem k) := by
@@ -4850,7 +4882,7 @@ private lemma first_eq (k : ℕ) (s : ℝ) :
   | succ k ih =>
     rw [show c (k+1) s = c k s * (1+s) by simp [c,pow_succ],ih]
     unfold first second
-    rw [rem]
+    rw [rem_succ]
     unfold base
     rw [Nat.cast_succ]
     ring
@@ -4944,7 +4976,36 @@ theorem asymptotic {k : ℕ} (hk : 1 ≤ k) :
   filter_upwards [self_mem_nhdsWithin,hh.filter_mono nhdsWithin_le_nhds] with s hs hp'
   exact cost_eq hk hs hp'.le
 
+/-- A second use of the same exact expansion. The one-sided extremizers
+for upward discrepancies have the following cubic cost. -/
+theorem upward_asymptotic {k : ℕ} (hk : 1 ≤ k) :
+    Tendsto (fun s : ℝ =>
+      (((k:ℝ)+1)/k*(c k s-1)^2 - 2*k*q k s)/s^3)
+      (𝓝[≠] 0) (𝓝 ((k:ℝ)*((k:ℝ)^2-1)/3)) := by
+  have hp : (0:ℝ) < k := by exact_mod_cast hk
+  let f := fun s : ℝ => ((k:ℝ)+1)/k*(2*k*second k s+s*(second k s)^2) - 2*k*third k s
+  have hc : Continuous f := by
+    have hu := second_cont k
+    have hv := third_cont k
+    unfold f
+    fun_prop
+  have hz : f 0 = (k:ℝ)*((k:ℝ)^2-1)/3 := by
+    simp [f,second,third,base,rem_zero]
+    field_simp
+    ring
+  have h : Tendsto f (𝓝[≠] 0) (𝓝 (f 0)) := hc.continuousAt.continuousWithinAt
+  rw [hz] at h
+  apply h.congr'
+  filter_upwards [self_mem_nhdsWithin] with s hs
+  have hs' : s ≠ 0 := hs
+  rw [eq_div_iff (pow_ne_zero _ hs'),first_eq,add_sub_cancel_left,
+    first,quot_eq hk,quot]
+  unfold f
+  have he : ((k:ℝ)+1)/k*(k:ℝ)^2 = ((k:ℝ)+1)*k := by field_simp
+  linear_combination -s^2 * he
+
 end KL.Sharp
+#print axioms KL.Sharp.upward_asymptotic
 #print axioms KL.Sharp.c_asym
 #print axioms KL.Sharp.q_asym
 #print axioms KL.Sharp.asymptotic
@@ -6770,9 +6831,12 @@ noncomputable section
 namespace KL
 open List Filter Topology Set
 
-private def remainder : List ℝ → ℝ → ℝ
-  | [], _ => 0
-  | a :: x, s => a * x.sum + (1+s*a) * remainder x s
+private def remainder : List ℝ → ℝ → ℝ :=
+  List.rec (motive := fun _ : List ℝ => ℝ → ℝ) (fun _ => 0)
+    (fun a x r s => a * x.sum + (1+s*a) * r s)
+
+private lemma remainder_cons (a : ℝ) (x : List ℝ) (s : ℝ) :
+    remainder (a :: x) s = a * x.sum + (1+s*a) * remainder x s := rfl
 
 private lemma rem_cont (x : List ℝ) : Continuous (remainder x) := by
   induction x with
@@ -6786,7 +6850,7 @@ private lemma rem_zero (x : List ℝ) : 2*remainder x 0 = x.sum^2 - sqSum x := b
   induction x with
   | nil => simp [sqSum,remainder]
   | cons a x ih =>
-    rw [remainder,sum_cons,show sqSum (a :: x) = a^2 + sqSum x from rfl]
+    rw [remainder_cons,sum_cons,show sqSum (a :: x) = a^2 + sqSum x from rfl]
     linarith only [ih]
 
 private lemma rem_eq (x : List ℝ) (s : ℝ) :
@@ -6794,7 +6858,7 @@ private lemma rem_eq (x : List ℝ) (s : ℝ) :
   induction x with
   | nil => simp [remainder]
   | cons a x ih =>
-    rw [map_cons,prod_cons,ih,remainder,sum_cons]
+    rw [map_cons,prod_cons,ih,remainder_cons,sum_cons]
     ring
 
 private lemma firstRank_scale (n : ℕ) (x : Fin n → ℝ) (s : ℝ) :
@@ -6816,7 +6880,7 @@ private lemma scaled_l {n : ℕ} {x y : Fin n → ℝ}
   rw [scale_F,scale_F]
   exact mul_le_mul_of_nonneg_left (FOrder_of_L hxn hyn hl r hr k) (pow_nonneg hs.le _)
 
-theorem product_lift {K M : ℝ} {n : ℕ} {x y : Fin n → ℝ} {i : Fin n}
+theorem product_lift_ordered {K M : ℝ} {n : ℕ} {x y : Fin n → ℝ} {i : Fin n}
     (hx : ∀ j, 0 < x j) (hy : ∀ j, 0 < y j)
     (hxs : Antitone x) (hys : Antitone y) (hl : L (ofFn x) (ofFn y))
     (hsum : (ofFn x).sum = (ofFn y).sum)
@@ -6827,6 +6891,7 @@ theorem product_lift {K M : ℝ} {n : ℕ} {x y : Fin n → ℝ} {i : Fin n}
       Antitone a ∧ Antitone b ∧ L (ofFn a) (ofFn b) ∧ (ofFn a).sum = (ofFn b).sum ∧
       (ofFn a).prod = (ofFn b).prod ∧
       (∀ j, a j ≤ B) ∧ (∀ j, b j ≤ B) ∧
+      (x i < y i → a i < b i) ∧
       K*B*max B (1/2)*(firstRank b - firstRank a) < |a i - b i|^3 := by
   let R := fun s => remainder (ofFn y) s - remainder (ofFn x) s
   have hR : Continuous R := (rem_cont _).sub (rem_cont _)
@@ -6852,7 +6917,8 @@ theorem product_lift {K M : ℝ} {n : ℕ} {x y : Fin n → ℝ} {i : Fin n}
     fun _ _ h => mul_le_mul_of_nonneg_left (hys h) hs.le,
     scaled_l hx hy hl hs,?_,?_,
     fun j => mul_le_mul_of_nonneg_left (hxm j) hs.le,
-    fun j => mul_le_mul_of_nonneg_left (hym j) hs.le,?_⟩
+    fun j => mul_le_mul_of_nonneg_left (hym j) hs.le,
+    fun h => mul_lt_mul_of_pos_left h hs,?_⟩
   · simp only [sum_ofFn] at hsum ⊢
     rw [← Finset.mul_sum,← Finset.mul_sum,hsum]
   · simp only [prod_ofFn] at hprod ⊢
@@ -6864,6 +6930,22 @@ theorem product_lift {K M : ℝ} {n : ℕ} {x y : Fin n → ℝ} {i : Fin n}
     rw [he,← mul_sub,abs_mul,abs_of_pos hs,mul_pow]
     apply lt_of_eq_of_lt _ (mul_lt_mul_of_pos_left hlt (pow_pos hs 3))
     ring
+
+theorem product_lift {K M : ℝ} {n : ℕ} {x y : Fin n → ℝ} {i : Fin n}
+    (hx : ∀ j, 0 < x j) (hy : ∀ j, 0 < y j)
+    (hxs : Antitone x) (hys : Antitone y) (hl : L (ofFn x) (ofFn y))
+    (hsum : (ofFn x).sum = (ofFn y).sum)
+    (hprod : (ofFn x).prod = (ofFn y).prod)
+    (hxm : ∀ j, x j ≤ M) (hym : ∀ j, y j ≤ M)
+    (hbad : K*M*(quadRank M y - quadRank M x) < |x i - y i|^3) :
+    ∃ (a b : Fin n → ℝ) (B : ℝ), (∀ j, 0 < a j) ∧ (∀ j, 0 < b j) ∧
+      Antitone a ∧ Antitone b ∧ L (ofFn a) (ofFn b) ∧ (ofFn a).sum = (ofFn b).sum ∧
+      (ofFn a).prod = (ofFn b).prod ∧
+      (∀ j, a j ≤ B) ∧ (∀ j, b j ≤ B) ∧
+      K*B*max B (1/2)*(firstRank b - firstRank a) < |a i - b i|^3 := by
+  obtain ⟨a,b,B,ha,hb,has,hbs,hab,he,hp,ham,hbm,_,h⟩ :=
+    product_lift_ordered hx hy hxs hys hl hsum hprod hxm hym hbad
+  exact ⟨a,b,B,ha,hb,has,hbs,hab,he,hp,ham,hbm,h⟩
 
 end KL
 #print axioms KL.product_lift
@@ -6919,4 +7001,490 @@ theorem optimal_product_constant (K : ℝ) :
 end KL
 #print axioms KL.product_counterexample
 #print axioms KL.optimal_product_constant
+end
+
+/- ======== 54   KLUpChoice ======== -/
+
+/-!
+# A family approaching the sharp upward cost
+
+There are k copies of each of a and b in the first list, with
+1 < a < c < b. The second list has k+1 copies of c and k-1 ones.
+The roots a,b are specified by their sum and product.
+-/
+
+noncomputable section
+namespace KL.Upward
+open KL.Sharp Filter Topology Set
+
+def center (k : ℕ) (s : ℝ) : ℝ :=
+  ((k:ℝ)+1)/(2*k) * ((c k s - 1)/s)
+
+def disc (k : ℕ) (s : ℝ) : ℝ :=
+  (center k s)^2 - q k s/s^2
+
+def side (k : ℕ) (s : ℝ) : ℝ := Real.sqrt (disc k s)
+
+def a (k : ℕ) (s : ℝ) := 1+s*(center k s - side k s)
+def b (k : ℕ) (s : ℝ) := 1+s*(center k s + side k s)
+
+def cost (k : ℕ) (s : ℝ) := ((k:ℝ)+1)/k*(c k s-1)^2 - 2*k*q k s
+
+structure Good (k : ℕ) (s : ℝ) : Prop where
+  count : 2 ≤ k
+  pos : 0 < s
+  disc_pos : 0 < disc k s
+  lower : 1 < a k s
+  gap : a k s < c k s
+  upper : c k s < b k s
+
+private lemma choose_size {K : ℝ} (hK : K < 12) :
+    ∃ k : ℕ, 2 ≤ k ∧ K*((k:ℝ)*((k:ℝ)^2-1)/12) < ((k:ℝ)-1)^3 := by
+  have h := tendsto_one_div_atTop_nhds_zero_nat
+  have hleft := (((h.pow 2).const_sub 1).div_const 12).const_mul K
+  have hright := (h.const_sub 1).pow 3
+  have hev := hleft.eventually_lt hright (by norm_num; linarith)
+  obtain ⟨k,hk,hlt⟩ := ((eventually_ge_atTop 2).and hev).exists
+  have hk' : (0:ℝ) < k := by exact_mod_cast (show 0 < k by omega)
+  have hm := mul_lt_mul_of_pos_left hlt (pow_pos hk' 3)
+  change (k:ℝ)^3 * (K*((1-(1/(k:ℝ))^2)/12)) < (k:ℝ)^3*(1-1/k)^3 at hm
+  refine ⟨k,hk,lt_of_eq_of_lt ?_ (hm.trans_eq ?_)⟩ <;> field_simp
+
+private lemma root_bounds {r : ℝ} (hr : 2 ≤ r) :
+    0 < (r^2-1)/4 ∧ (r-1)/2 < Real.sqrt ((r^2-1)/4) ∧
+    Real.sqrt ((r^2-1)/4) < (r+1)/2 := by
+  have hp : 0 < (r^2-1)/4 := by nlinarith
+  have h0 := Real.sqrt_nonneg ((r^2-1)/4)
+  have hh := Real.sq_sqrt hp.le
+  refine ⟨hp,?_,?_⟩
+  · by_contra! h
+    have hw := pow_le_pow_left₀ h0 h 2
+    nlinarith only [hw,hh,hr]
+  · by_contra! h
+    have hw := pow_le_pow_left₀ (show 0 ≤ (r+1)/2 by linarith) h 2
+    nlinarith only [hw,hh,hr]
+
+theorem choose {K : ℝ} (hK : K < 12) :
+    ∃ (k : ℕ) (s : ℝ), Good k s ∧
+      K*b k s*(cost k s/4) < (c k s - a k s)^3 := by
+  obtain ⟨k,hk,hkbad⟩ := choose_size hK
+  have hk1 : 1 ≤ k := by omega
+  have hk2 : (2:ℝ) ≤ k := by exact_mod_cast hk
+  have hk0 : (0:ℝ) < k := by linarith
+  let p := ((k:ℝ)+1)/2
+  let T := ((k:ℝ)^2-1)/4
+  let v := Real.sqrt T
+  obtain ⟨hTp,hv₁,hv₂⟩ := root_bounds hk2
+  have hpos : 0 < (k:ℝ)-1 := by linarith
+  have hsep : (k:ℝ)-1 < (k:ℝ)-p+v := by unfold p v T; linarith
+  have hlt : (k:ℝ) < p+v := by unfold p v T; linarith
+  have hs : Tendsto (fun s : ℝ => s) (𝓝[>] 0) (𝓝 0) :=
+    tendsto_id.mono_left nhdsWithin_le_nhds
+  have hc := (c_asym hk1).mono_left (nhdsGT_le_nhdsNE 0)
+  have hq := (q_asym hk1).mono_left (nhdsGT_le_nhdsNE 0)
+  have hc₀ : Tendsto (center k) (𝓝[>] 0) (𝓝 p) := by
+    have hu := hc.const_mul (((k:ℝ)+1)/(2*k))
+    rw [show ((k:ℝ)+1)/(2*k)*k = p by unfold p; field_simp] at hu
+    exact hu
+  have hd : Tendsto (disc k) (𝓝[>] 0) (𝓝 T) := by
+    have hu := (hc₀.pow 2).sub hq
+    rw [show p^2-((k:ℝ)+1)/2 = T by unfold p T; ring] at hu
+    exact hu
+  have hv : Tendsto (side k) (𝓝[>] 0) (𝓝 v) := hd.sqrt
+  have hb : Tendsto (b k) (𝓝[>] 0) (𝓝 1) := by
+    simpa only [zero_mul,add_zero] using (hs.mul (hc₀.add hv)).const_add 1
+  have hz : Tendsto (fun s => cost k s/s^3) (𝓝[>] 0) (𝓝 ((k:ℝ)*((k:ℝ)^2-1)/3)) :=
+    (upward_asymptotic hk1).mono_left (nhdsGT_le_nhdsNE 0)
+  have hgl := (hc.sub hc₀).add hv
+  have htest := ((hb.const_mul K).mul (hz.div_const 4)).eventually_lt
+    (hgl.pow 3) (by
+      rw [mul_one,show (k:ℝ)*((k:ℝ)^2-1)/3/4 = k*((k:ℝ)^2-1)/12 by ring]
+      exact hkbad.trans (pow_lt_pow_left₀ hsep hpos.le (by decide)))
+  have hgood : ∀ᶠ s in 𝓝[>] (0:ℝ), Good k s ∧
+      K*b k s*(cost k s/4) < (c k s - a k s)^3 := by
+    filter_upwards [self_mem_nhdsWithin,hd.eventually (lt_mem_nhds hTp),
+      hv.eventually_lt hc₀ hv₂,hgl.eventually (lt_mem_nhds (hpos.trans hsep)),
+      hc.eventually_lt (hc₀.add hv) hlt,htest] with s hsp hr hs₁ hs₂ hs₃ hbad
+    have hp : 0 < s := hsp
+    have hg : (c k s-1)/s - center k s + side k s = (c k s - a k s)/s := by
+      unfold a
+      field_simp
+      ring
+    have hh : 0 < (c k s - a k s)/s := hg ▸ hs₂
+    refine ⟨⟨hk,hp,hr,?_,?_,?_⟩,?_⟩
+    · exact lt_add_of_pos_right 1 (mul_pos hp (sub_pos.mpr hs₁))
+    · have h' := (lt_div_iff₀ hp).mp hh
+      rw [zero_mul] at h'
+      exact sub_pos.mp h'
+    · have hgt := (div_lt_iff₀ hp).mp hs₃
+      unfold b
+      linarith only [hgt]
+    · change K*b k s*(cost k s/s^3/4) <
+        ((c k s-1)/s - center k s + side k s)^3 at hbad
+      rw [hg,div_pow,div_right_comm,← mul_div_assoc,
+        div_lt_div_iff_of_pos_right (by positivity)] at hbad
+      exact hbad
+  obtain ⟨s,hs'⟩ := hgood.exists
+  exact ⟨k,s,hs'⟩
+
+end KL.Upward
+
+#print axioms KL.Upward.choose
+end
+
+/- ======== 55   KLUpPair ======== -/
+
+/-!
+# Two equal-mass, equal-product populations with an upward discrepancy
+-/
+
+noncomputable section
+namespace KL.Upward
+open List KL.Sharp
+
+variable {k : ℕ} {s : ℝ}
+
+def X (k : ℕ) (s : ℝ) := replicate k (b k s) ++ replicate k (a k s)
+def Y (k : ℕ) (s : ℝ) := replicate (k+1) (c k s) ++ replicate (k-1) (1:ℝ)
+
+lemma Good.kpos (h : Good k s) : 1 ≤ k := Nat.le_trans (by decide) h.count
+lemma Good.ap (h : Good k s) : 0 < a k s := zero_lt_one.trans h.lower
+lemma Good.cp (h : Good k s) : 0 < c k s := h.ap.trans h.gap
+lemma Good.bp (h : Good k s) : 0 < b k s := h.cp.trans h.upper
+
+private lemma Good.center (h : Good k s) :
+    2*s*Upward.center k s = ((k:ℝ)+1)/k*(c k s-1) := by
+  have hk : (0:ℝ) < k := by exact_mod_cast h.kpos
+  have hs := h.pos
+  unfold Upward.center
+  field_simp
+
+lemma Good.sumRoots (h : Good k s) :
+    a k s + b k s = 2+((k:ℝ)+1)/k*(c k s-1) := by
+  rw [← h.center]
+  unfold a b
+  ring
+
+lemma Good.prodRoots (h : Good k s) : a k s * b k s = w k s := by
+  have hs := h.pos
+  have hk : (0:ℝ) < k := by exact_mod_cast h.kpos
+  have he : (side k s)^2 = (Upward.center k s)^2 - q k s/s^2 :=
+    Real.sq_sqrt h.disc_pos.le
+  calc
+    _ = 1 + 2*s*Upward.center k s +
+        s^2*((Upward.center k s)^2-(side k s)^2) := by unfold a b; ring
+    _ = _ := by
+      rw [he,sub_sub_cancel,h.center,mul_div_cancel₀ _ (pow_ne_zero _ hs.ne')]
+      unfold q
+      field_simp
+      ring
+
+lemma Good.sum (h : Good k s) : (X k s).sum = (Y k s).sum := by
+  have hk : (0:ℝ) < k := by exact_mod_cast h.kpos
+  simp only [X,Y,sum_append,sum_replicate,nsmul_eq_mul,Nat.cast_add,Nat.cast_one,
+    Nat.cast_sub h.kpos,mul_one]
+  have ht := h.sumRoots
+  field_simp at ht
+  linarith only [ht]
+
+lemma Good.prod (h : Good k s) : (X k s).prod = (Y k s).prod := by
+  simp only [X,Y,prod_append,prod_replicate,one_pow,mul_one]
+  rw [← mul_pow,mul_comm,h.prodRoots]
+  unfold c w
+  rw [← pow_mul,← pow_mul,Nat.mul_comm]
+
+lemma Good.sq (h : Good k s) : sqSum (X k s) - sqSum (Y k s) = cost k s := by
+  have hk : (0:ℝ) < k := by exact_mod_cast h.kpos
+  simp only [X,Y,sqSum,map_append,map_replicate,sum_append,sum_replicate,nsmul_eq_mul,
+    Nat.cast_add,Nat.cast_one,Nat.cast_sub h.kpos,one_pow,mul_one]
+  rw [show (k:ℝ)*b k s^2 + (k:ℝ)*a k s^2 =
+      (k:ℝ)*((a k s + b k s)^2-2*(a k s*b k s)) by ring,
+      h.sumRoots,h.prodRoots]
+  unfold cost q
+  field_simp
+  ring
+
+private lemma Good.tangent (h : Good k s) (t : ℝ) :
+    (k:ℝ)*Sharp.tangent t (b k s) + (k:ℝ)*Sharp.tangent t (a k s) =
+    ((k:ℝ)+1)*Sharp.tangent t (c k s) + ((k:ℝ)-1)*Sharp.tangent t 1 := by
+  have hlog := congrArg Real.log h.prod
+  simp only [X,Y,prod_append,prod_replicate,one_pow,mul_one,
+    Real.log_mul (pow_pos h.bp k).ne' (pow_pos h.ap k).ne',
+    Real.log_pow,Nat.cast_add,Nat.cast_one] at hlog
+  simp only [Sharp.tangent,Real.log_one]
+  linear_combination t*hlog
+
+lemma Good.order (h : Good k s) : L (X k s) (Y k s) := by
+  have hx : NN (X k s) := nn_append.mpr ⟨NN.repl h.bp.le _,NN.repl h.ap.le _⟩
+  have hy : NN (Y k s) := nn_append.mpr ⟨NN.repl h.cp.le _,NN.repl zero_le_one _⟩
+  have hmax : ∀ u ∈ Y k s, u ≤ c k s := by
+    intro u hu
+    rcases mem_append.mp hu with hu|hu
+    · exact (mem_replicate.mp hu).2.le
+    exact (mem_replicate.mp hu).2.le.trans (h.lower.trans h.gap).le
+  apply barrier hx hy h.ap.le hmax h.sum.le
+  · intro t ht hta
+    have htb := hta.trans (h.gap.trans h.upper).le
+    simp only [X,Y,psi_append,psi_repl,Nat.cast_add,Nat.cast_one,Nat.cast_sub h.kpos,
+      psi_log ht hta,psi_log ht htb]
+    change (k:ℝ)*Sharp.tangent t (b k s) + (k:ℝ)*Sharp.tangent t (a k s) ≤ _
+    rw [h.tangent t]
+    have hn : (0:ℝ) ≤ k-1 := sub_nonneg.mpr (by exact_mod_cast h.kpos)
+    exact add_le_add (mul_le_mul_of_nonneg_left (tangent_le h.cp ht) (by positivity))
+      (mul_le_mul_of_nonneg_left (tangent_le zero_lt_one ht) hn)
+  · have he : ((X k s).filter (fun u => decide (a k s < u ∧ u < c k s))) = [] := by
+      apply filter_eq_nil_iff.mpr
+      intro u hu hv
+      obtain ⟨h₁,h₂⟩ := of_decide_eq_true hv
+      rcases mem_append.mp hu with hu|hu
+      · exact h₂.not_ge (h.upper.le.trans (mem_replicate.mp hu).2.ge)
+      exact h₁.not_ge (mem_replicate.mp hu).2.le
+    rw [he]
+    exact Nat.zero_le _
+
+lemma Good.vectors (h : Good k s) :
+    ∃ (x y : Fin (2*k) → ℝ) (i : Fin (2*k)), ofFn x = X k s ∧ ofFn y = Y k s ∧
+    (∀ j, 0 < x j) ∧ (∀ j, 0 < y j) ∧ Antitone x ∧ Antitone y ∧
+    (∀ j, x j ≤ b k s) ∧ (∀ j, y j ≤ b k s) ∧ x i = a k s ∧ y i = c k s := by
+  have hk := h.count
+  let i : Fin (2*k) := ⟨k,by omega⟩
+  obtain ⟨x,hx,hxp,hxm,hxs,hxi⟩ := row_struct (m := k) (n := k) (p := 0)
+    (j := k) (by omega) le_rfl (by omega) h.ap le_rfl (h.gap.trans h.upper).le le_rfl i rfl
+  obtain ⟨y,hy,hyp,hym,hys,hyi⟩ := row_struct (m := 0) (n := k+1) (p := k-1)
+    (j := k) (by omega) (Nat.zero_le _) (by omega) zero_lt_one (h.lower.trans h.gap).le
+      le_rfl h.upper.le i rfl
+  refine ⟨x,y,i,?_,?_,hxp,hyp,hxs,hys,hxm,hym,hxi,hyi⟩
+  · simpa [row,X] using hx
+  · simpa [row,Y] using hy
+
+end KL.Upward
+
+#print axioms KL.Upward.Good.vectors
+#print axioms KL.Upward.Good.order
+#print axioms KL.Upward.Good.sq
+end
+
+/- ======== 56   KLUpOptimal ======== -/
+
+/-!
+# Sharp constants for each direction of a coordinate change
+
+Both ranks have optimal coefficient 12 for upward motion and 24 for
+downward motion. All counterexamples can be taken to have positive
+coordinates, equal sums and equal products.
+-/
+
+noncomputable section
+namespace KL
+open List
+
+theorem cubic_upward_counterexample (K : ℝ) (hK : K < 12) :
+    ∃ (n : ℕ) (x y : Fin n → ℝ) (M : ℝ) (i : Fin n),
+      (∀ j, 0 < x j) ∧ (∀ j, 0 < y j) ∧ Antitone x ∧ Antitone y ∧
+      L (ofFn x) (ofFn y) ∧ (ofFn x).sum = (ofFn y).sum ∧
+      (ofFn x).prod = (ofFn y).prod ∧
+      (∀ j, x j ≤ M) ∧ (∀ j, y j ≤ M) ∧ x i < y i ∧
+      K*M*(quadRank M y - quadRank M x) < (y i - x i)^3 := by
+  obtain ⟨k,s,h,hgap⟩ := Upward.choose hK
+  obtain ⟨x,y,i,hx,hy,hxp,hyp,hxs,hys,hxm,hym,hxi,hyi⟩ := h.vectors
+  refine ⟨2*k,x,y,Upward.b k s,i,hxp,hyp,hxs,hys,
+    by rw [hx,hy]; exact h.order, by rw [hx,hy]; exact h.sum,
+    by rw [hx,hy]; exact h.prod,hxm,hym,by rw [hxi,hyi]; exact h.gap,?_⟩
+  rw [hxi,hyi,quadRank,quadRank,hx,hy,h.sum,sub_sub_sub_cancel_left,← sub_div,h.sq]
+  exact hgap
+
+theorem product_upward_counterexample (K : ℝ) (hK : K < 12) :
+    ∃ (n : ℕ) (x y : Fin n → ℝ) (M : ℝ) (i : Fin n),
+      (∀ j, 0 < x j) ∧ (∀ j, 0 < y j) ∧ Antitone x ∧ Antitone y ∧
+      L (ofFn x) (ofFn y) ∧ (ofFn x).sum = (ofFn y).sum ∧
+      (ofFn x).prod = (ofFn y).prod ∧
+      (∀ j, x j ≤ M) ∧ (∀ j, y j ≤ M) ∧ x i < y i ∧
+      K*M*max M (1/2)*(firstRank y - firstRank x) < (y i - x i)^3 := by
+  obtain ⟨n,x,y,M,i,hx,hy,hxs,hys,hl,he,hp,hxm,hym,hi,hbad⟩ :=
+    cubic_upward_counterexample K hK
+  have hh : K*M*(quadRank M y - quadRank M x) < |x i - y i|^3 := by
+    rw [abs_sub_comm,abs_of_pos (sub_pos.mpr hi)]
+    exact hbad
+  obtain ⟨a,b,B,ha,hb,has,hbs,hab,hs,hf,ham,hbm,horder,h⟩ :=
+    product_lift_ordered hx hy hxs hys hl he hp hxm hym hh
+  rw [abs_sub_comm,abs_of_pos (sub_pos.mpr (horder hi))] at h
+  exact ⟨n,a,b,B,i,ha,hb,has,hbs,hab,hs,hf,ham,hbm,horder hi,h⟩
+
+theorem product_upward_bound {n : ℕ} {x y : Fin n → ℝ} {M : ℝ} (i : Fin n)
+    (hx : ∀ j, 0 ≤ x j) (hy : ∀ j, 0 ≤ y j)
+    (hxs : Antitone x) (hys : Antitone y) (hl : L (ofFn x) (ofFn y))
+    (hxm : ∀ j, x j ≤ M) (hym : ∀ j, y j ≤ M) :
+    (y i - x i)^3 ≤ 12*M*max M (1/2)*(firstRank y - firstRank x) := by
+  have hM := (hx i).trans (hxm i)
+  rw [mul_assoc (12*M)]
+  exact (cubic_upward_bound i hx hy hxs hys hl hxm hym).trans
+    (mul_le_mul_of_nonneg_left (quadRank_le_firstRank M hx hy hl) (by positivity))
+
+private lemma two_directions {a b K : ℝ} (hu : (-a)^3 ≤ 12*b) (hd : a^3 ≤ K*b)
+    (hb : 0 ≤ b) : |a|^3 ≤ max 12 K * b := by
+  rcases le_total 0 a with h|h
+  · rw [abs_of_nonneg h]
+    exact hd.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) hb)
+  · rw [abs_of_nonpos h]
+    exact hu.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hb)
+
+theorem optimal_upward_constant (K : ℝ) :
+    (∀ (n : ℕ) (x y : Fin n → ℝ) (M : ℝ) (i : Fin n),
+      (∀ j, 0 ≤ x j) → (∀ j, 0 ≤ y j) → Antitone x → Antitone y →
+      L (ofFn x) (ofFn y) → (∀ j, x j ≤ M) → (∀ j, y j ≤ M) →
+      (y i - x i)^3 ≤ K*M*(quadRank M y - quadRank M x)) ↔ 12 ≤ K := by
+  constructor
+  · intro h
+    by_contra! hK
+    obtain ⟨n,x,y,M,i,hx,hy,hxs,hys,hl,_,_,hxm,hym,_,hbad⟩ := cubic_upward_counterexample K hK
+    exact hbad.not_ge (h n x y M i (fun j => (hx j).le) (fun j => (hy j).le) hxs hys hl hxm hym)
+  · intro hK n x y M i hx hy hxs hys hl hxm hym
+    have hM := (hx i).trans (hxm i)
+    have hp : 0 ≤ quadRank M y - quadRank M x := by
+      by_cases h : x = y
+      · simp [h]
+      exact (sub_pos.mpr (quadRank_lt hx hy hxs hys hl hxm hym h)).le
+    apply (cubic_upward_bound i hx hy hxs hys hl hxm hym).trans
+    simp only [mul_assoc]
+    exact mul_le_mul_of_nonneg_right hK (by positivity)
+
+theorem optimal_downward_constant (K : ℝ) :
+    (∀ (n : ℕ) (x y : Fin n → ℝ) (M : ℝ) (i : Fin n),
+      (∀ j, 0 ≤ x j) → (∀ j, 0 ≤ y j) → Antitone x → Antitone y →
+      L (ofFn x) (ofFn y) → (∀ j, x j ≤ M) → (∀ j, y j ≤ M) →
+      (x i - y i)^3 ≤ K*M*(quadRank M y - quadRank M x)) ↔ 24 ≤ K := by
+  constructor
+  · intro h
+    suffices hge : 24 ≤ max 12 K by
+      rcases le_max_iff.mp hge with hle|hle
+      · norm_num at hle
+      exact hle
+    apply (optimal_cubic_constant (max 12 K)).mp
+    intro n x y M i hx hy hxs hys hl hxm hym
+    have hM := (hx i).trans (hxm i)
+    have hp : 0 ≤ quadRank M y - quadRank M x := by
+      by_cases h : x = y
+      · simp [h]
+      exact (sub_pos.mpr (quadRank_lt hx hy hxs hys hl hxm hym h)).le
+    simp only [mul_assoc]
+    apply two_directions
+    · simpa only [neg_sub,mul_assoc] using cubic_upward_bound i hx hy hxs hys hl hxm hym
+    · simpa only [mul_assoc] using h n x y M i hx hy hxs hys hl hxm hym
+    positivity
+  · intro hK n x y M i hx hy hxs hys hl hxm hym
+    have h := (optimal_cubic_constant K).mpr hK n x y M i hx hy hxs hys hl hxm hym
+    rcases le_total 0 (x i - y i) with h0|h0
+    · rwa [abs_of_nonneg h0] at h
+    · have hp : 0 ≤ |x i - y i|^3 := by positivity
+      exact le_trans (by nlinarith only [mul_nonpos_of_nonpos_of_nonneg h0 (sq_nonneg (x i - y i)),hp]) h
+
+theorem optimal_product_upward_constant (K : ℝ) :
+    (∀ (n : ℕ) (x y : Fin n → ℝ) (M : ℝ) (i : Fin n),
+      (∀ j, 0 ≤ x j) → (∀ j, 0 ≤ y j) → Antitone x → Antitone y →
+      L (ofFn x) (ofFn y) → (∀ j, x j ≤ M) → (∀ j, y j ≤ M) →
+      (y i - x i)^3 ≤ K*M*max M (1/2)*(firstRank y - firstRank x)) ↔ 12 ≤ K := by
+  constructor
+  · intro h
+    by_contra! hK
+    obtain ⟨n,x,y,M,i,hx,hy,hxs,hys,hl,_,_,hxm,hym,_,hbad⟩ := product_upward_counterexample K hK
+    exact hbad.not_ge (h n x y M i (fun j => (hx j).le) (fun j => (hy j).le) hxs hys hl hxm hym)
+  · intro hK n x y M i hx hy hxs hys hl hxm hym
+    have hM := (hx i).trans (hxm i)
+    have hp : 0 ≤ firstRank y - firstRank x := by
+      by_cases h : x = y
+      · simp [h]
+      exact (sub_pos.mpr (firstRank_lt hx hy hxs hys hl h)).le
+    have hhalf : 0 ≤ max M (1/2) := le_max_of_le_left hM
+    apply (product_upward_bound i hx hy hxs hys hl hxm hym).trans
+    simp only [mul_assoc]
+    exact mul_le_mul_of_nonneg_right hK (by positivity)
+
+theorem optimal_product_downward_constant (K : ℝ) :
+    (∀ (n : ℕ) (x y : Fin n → ℝ) (M : ℝ) (i : Fin n),
+      (∀ j, 0 ≤ x j) → (∀ j, 0 ≤ y j) → Antitone x → Antitone y →
+      L (ofFn x) (ofFn y) → (∀ j, x j ≤ M) → (∀ j, y j ≤ M) →
+      (x i - y i)^3 ≤ K*M*max M (1/2)*(firstRank y - firstRank x)) ↔ 24 ≤ K := by
+  constructor
+  · intro h
+    suffices hge : 24 ≤ max 12 K by
+      rcases le_max_iff.mp hge with hle|hle
+      · norm_num at hle
+      exact hle
+    apply (optimal_product_constant (max 12 K)).mp
+    intro n x y M i hx hy hxs hys hl hxm hym
+    have hM := (hx i).trans (hxm i)
+    have hp : 0 ≤ firstRank y - firstRank x := by
+      by_cases h : x = y
+      · simp [h]
+      exact (sub_pos.mpr (firstRank_lt hx hy hxs hys hl h)).le
+    have hhalf : 0 ≤ max M (1/2) := le_max_of_le_left hM
+    simp only [mul_assoc]
+    apply two_directions
+    · simpa only [neg_sub,mul_assoc] using product_upward_bound i hx hy hxs hys hl hxm hym
+    · simpa only [mul_assoc] using h n x y M i hx hy hxs hys hl hxm hym
+    positivity
+  · intro hK n x y M i hx hy hxs hys hl hxm hym
+    have h := (optimal_product_constant K).mpr hK n x y M i hx hy hxs hys hl hxm hym
+    rcases le_total 0 (x i - y i) with h0|h0
+    · rwa [abs_of_nonneg h0] at h
+    · have hp : 0 ≤ |x i - y i|^3 := by positivity
+      exact le_trans (by nlinarith only [mul_nonpos_of_nonpos_of_nonneg h0 (sq_nonneg (x i - y i)),hp]) h
+
+end KL
+
+#print axioms KL.optimal_upward_constant
+#print axioms KL.optimal_downward_constant
+#print axioms KL.optimal_product_upward_constant
+#print axioms KL.optimal_product_downward_constant
+end
+
+/- ======== 57   KLAffineBound ======== -/
+
+/-!
+# The cubic modulus on every affine-rank path
+
+Only monotonicity on the closed unit interval and affinity of the
+prescribed rank are needed. In particular continuity is not assumed.
+-/
+
+noncomputable section
+namespace KL
+open List Set
+
+theorem affine_path_bound {n : ℕ} (γ : ℝ → Fin n → ℝ) (M : ℝ)
+    (hM : (ofFn (γ 1)).sum ≤ M)
+    (hc : ∀ t ∈ Icc (0 : ℝ) 1, Antitone (γ t) ∧ ∀ i, 0 ≤ γ t i)
+    (hm : ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1, s ≤ t → L (ofFn (γ s)) (ofFn (γ t)))
+    (ρ : (Fin n → ℝ) → ℝ) (w : ℝ)
+    (hr : (ρ = quadRank M ∧ w = 1) ∨ (ρ = firstRank ∧ w = max M (1/2)))
+    (ha : ∀ t ∈ Icc (0 : ℝ) 1, ρ (γ t) = ρ (γ 0) + (ρ (γ 1) - ρ (γ 0)) * t) :
+    ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1, ∀ i : Fin n,
+      |γ s i - γ t i|^3 ≤ 24*M*w*(ρ (γ 1) - ρ (γ 0))*|s-t| := by
+  have h1 : (1 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨zero_le_one,le_rfl⟩
+  have bound (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) (i : Fin n) : γ t i ≤ M := by
+    have hn := nn_vector (hc t ht).2
+    have hs := (hm t ht 1 h1 ht.2).sum_le hn (nn_vector (hc 1 h1).2)
+    exact (List.single_le_sum hn _ (mem_ofFn.mpr ⟨i,rfl⟩)).trans (hs.trans hM)
+  have ord (s t : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) (ht : t ∈ Icc (0 : ℝ) 1)
+      (hst : s ≤ t) (i : Fin n) :
+      |γ s i - γ t i|^3 ≤ 24*M*w*(ρ (γ 1) - ρ (γ 0))*|s-t| := by
+    have hb : |γ s i - γ t i|^3 ≤ 24*M*w*(ρ (γ t) - ρ (γ s)) := by
+      rcases hr with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
+      · rw [mul_one]
+        exact cubic_rank_bound i (hc s hs).2 (hc t ht).2 (hc s hs).1 (hc t ht).1
+          (hm s hs t ht hst) (bound _ hs) (bound _ ht)
+      · exact cubic_firstRank_bound i (hc s hs).2 (hc t ht).2 (hc s hs).1 (hc t ht).1
+          (hm s hs t ht hst) (bound _ hs) (bound _ ht)
+    rw [ha t ht,ha s hs] at hb
+    rw [abs_of_nonpos (sub_nonpos.mpr hst)]
+    exact hb.trans_eq (by ring)
+  intro s hs t ht i
+  rcases le_total s t with h|h
+  · exact ord s t hs ht h i
+  rw [abs_sub_comm (γ s i),abs_sub_comm s]
+  exact ord t s ht hs h i
+
+end KL
+
+#print axioms KL.affine_path_bound
 end

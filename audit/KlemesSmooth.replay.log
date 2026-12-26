@@ -1,0 +1,11 @@
+Lean (version 4.24.0, x86_64-unknown-linux-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+Mathlib f897ebcf72cd16f89ab4577d0c826cd14afaafc7
+Source: KlemesSmooth.lean
+Source SHA256: a8d23c9afbd95ac360967ae8dcf74941fbf27e3cb733ba23342b31cb98194759
+Replay.lean SHA256: ba19357bf508f24e6f9a5b8319e820588cc212267ece8c82e2902a87ffa3c38a
+Fresh compilation at trust level 0: PASS
+Replayed declarations: 543
+Theorem declarations: 452
+Reachable declarations: 29826
+Transitive axioms: [Quot.sound, Classical.choice, propext]
+PASS

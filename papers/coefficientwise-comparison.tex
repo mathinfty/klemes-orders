@@ -1,36 +1,22 @@
-% Self-contained LaTeX manuscript. Compile with a current LaTeX distribution
-% (two passes for references) or with tectonic. No external inputs are needed.
-\documentclass[11pt,a4paper]{article}
+\documentclass[11pt,reqno]{amsart}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,amsmath,amsthm,amssymb,mathtools}
-\usepackage{geometry,xcolor,enumitem,titlesec,booktabs,array,fancyhdr}
-\usepackage{hyperref}
-\geometry{left=26mm,right=26mm,top=26mm,bottom=25mm,headheight=14pt,headsep=12pt}
-\definecolor{ink}{HTML}{182933}
-\definecolor{accent}{HTML}{0A615E}
-\definecolor{muted}{HTML}{516672}
-\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
-  pdfauthor={},pdftitle={Equivalence of the Klemes orders and sparse coefficient tests},
-  pdfsubject={Symmetric polynomials, majorization and sparse comparisons with Lean 4 proofs}}
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\small\sffamily\color{muted}Kleme\v{s} orders and sparse coefficient tests}
-\fancyhead[R]{\small\sffamily\color{muted}Unrefereed draft}
-\fancyfoot[C]{\small\thepage}
-\renewcommand{\headrulewidth}{0.3pt}
-\titleformat{\section}{\sffamily\bfseries\large\color{accent}}{\thesection}{0.7em}{}
-\titleformat{\subsection}{\sffamily\bfseries\normalsize\color{ink}}{\thesubsection}{0.65em}{}
-\titlespacing*{\section}{0pt}{14pt plus 3pt minus 2pt}{6pt}
-\titlespacing*{\subsection}{0pt}{10pt plus 2pt minus 1pt}{3pt}
-\setlist[enumerate]{topsep=4pt,itemsep=3pt,parsep=1pt,leftmargin=2.15em,label=\textup{(\roman*)}}
-\setlength{\parindent}{1.25em}
-\setlength{\parskip}{2pt plus 1pt minus 1pt}
-\setlength{\emergencystretch}{1.6em}
-\linespread{1.035}
-\widowpenalty=9000
-\clubpenalty=9000
+\usepackage{lmodern}
+\usepackage{mathtools,amssymb,booktabs,array,enumitem}
+\usepackage[a4paper,textwidth=156mm,textheight=243mm,centering,headsep=14pt]{geometry}
+\usepackage[final,protrusion=true,expansion=false]{microtype}
+\usepackage[hidelinks,pdfencoding=auto,unicode]{hyperref}
+\hypersetup{
+  pdftitle={Coefficientwise comparison of products of truncated exponentials},
+  pdfauthor={Zhijun Yin},
+  pdfsubject={Symmetric polynomials and majorization},
+  pdfkeywords={truncated exponential, symmetric polynomial, majorization,
+               stochastic order, multinomial maximum}}
+\setlist[enumerate]{label=\textup{(\roman*)},leftmargin=2.28em,
+                    topsep=4pt,itemsep=2pt,parsep=0pt}
+\setlength{\emergencystretch}{1.7em}
 \raggedbottom
-\newtheorem{theorem}{Theorem}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -47,38 +33,36 @@
 \newcommand{\lean}[1]{{\small\ttfamily\detokenize{#1}}}
 \newcommand{\eqn}[1]{\eqref{#1}}
 \DeclareMathOperator{\supp}{supp}
-\begin{document}
-\color{ink}
-\thispagestyle{plain}
-\noindent{\sffamily\bfseries\fontsize{21}{25}\selectfont
-Equivalence of the \Klemes{} orders\\and sparse coefficient tests\par}
-\vspace{6pt}
-\noindent{\small\sffamily\color{accent}Research preprint
-\quad\textbullet\quad Lean-verified results\quad\textbullet\quad 26 December 2026\par}
-\vspace{4pt}
-\noindent{\small\color{muted}No claim of priority is made. The accompanying formal proofs
-verify the statements identified in the appendix. The exposition and its historical
-attribution remain subject to independent review.\par}
-\vspace{9pt}
-\noindent\textbf{Abstract.}
-We prove the converse of \Klemes's comparison theorem for products of truncated
-exponentials. For nonnegative vectors of arbitrary lengths, comparison of
-logarithmic sums is equivalent to coefficientwise comparison at every
-truncation order. We identify the threshold order in equal dimensions as
-the least preorder with closed upper sections that is compatible with
-permutations, adjoining common entries and four elementary deformations.
-A barrier for the logarithmic sums forces an extremizer to contain a
-prescribed coordinate, allowing induction.
-We give an exact rational decision procedure and show that no fixed finite list
-of real-valued scores suffices even on strictly decreasing positive triples.
-The equivalence extends to nonnegative sequences without summability assumptions.
-A failed comparison forces exponential separation on an open interval of ratios
-of degree to truncation order. We characterize exactly which sets of coefficient
-tests suffice on the nonnegative cone and on the probability simplex.
-A single schedule using only one degree per cutoff works in every dimension
-and yields sparse tests for stochastic comparison of maximum occupancies.
 
-\section{The two comparisons}\label{sec:intro}
+\title[Products of truncated exponentials]{Coefficientwise comparison of\\products of truncated exponentials}
+\author{Zhijun Yin}
+\date{December 26, 2026}
+\subjclass[2020]{Primary 26D15. Secondary 05E05, 60E15}
+\keywords{Symmetric polynomials, truncated exponentials, majorization,
+  stochastic order, multinomial maximum}
+
+\begin{document}
+
+\begin{abstract}
+We prove a conjecture of Ivo Kleme\v{s} that characterizes coefficientwise
+comparison of products of truncated exponential series by a one-parameter
+family of logarithmic inequalities. The result holds for nonnegative
+vectors of arbitrary lengths, without an equal-sum assumption.
+The proof uses four elementary deformations and an extremal argument
+that produces a common coordinate to cancel. For any given pair of
+vectors, finitely many algebraic tests suffice. Yet no fixed finite
+family of real-valued functions represents the order, even on strictly
+decreasing positive triples. We characterize the sets of coefficient
+indices that determine the order in each dimension. In particular, one
+can select a single degree for each truncation order so that the
+resulting tests suffice simultaneously in all dimensions and for
+infinite nonnegative sequences. On the probability simplex we obtain
+sharp criteria for stochastic comparison of multinomial maxima.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
 
 For a finite list $x=(x_1,\ldots,x_n)$ of nonnegative real numbers write
 $S(x)=\sum_i x_i$ and $Q(x)=\sum_i x_i^2$. For $t>0$ put
@@ -101,6 +85,7 @@ Equivalently, expansion of the product gives the multi-index sum
  F_{k,r}(x)=\sum_{\substack{j_1+\cdots+j_n=k\\0\le j_i\le r}}
                    \prod_{i=1}^n\frac{x_i^{j_i}}{j_i!}.
 \end{equation}
+We use the conventions $0^0=1$ and $\prod_{\varnothing}=1$.
 The order $x\Lle y$ means that $\Psi_t(x)\le\Psi_t(y)$ for all $t>0$.
 The order $x\Fle y$ means that $F_{k,r}(x)\le F_{k,r}(y)$ for every
 $r\ge1$ and $k\ge0$. Both relations are invariant under permutations and
@@ -115,26 +100,56 @@ For any two finite nonnegative lists,
 There is no restriction on the two coordinate sums.
 \end{theorem}
 
+At $r=1$ the coefficients are the elementary symmetric polynomials.
+At the other extreme, when $r\ge k$, the coefficient of degree $k$ is
+$S(x)^k/k!$. The content of Theorem~\ref{thm:main} is that a single
+family of additive tests decides all the intermediate comparisons as
+well. For example, $(9,2,2)\Fle(6,6,1)$ although the triples are
+incomparable by ordinary majorization. Their decreasing partial sums
+cross, since $9>6$ and $11<12$. Section~\ref{sec:finite} checks the
+comparison directly.
+
 \Klemes{} introduced these comparisons in the study of symmetric polynomials
 and inequalities for power sums \cite[eqs.~(2)--(4), (11)--(13)]{K08}. He proved
 $x\Fle y\Rightarrow x\Lle y$ in Theorem~9 and proposed the converse
-\cite[p.~3]{K08}. His later discussion \cite[p.~18 of the preprint]{K11}
+\cite[pp.~3, 8]{K08}. His later discussion \cite[p.~18 of the preprint]{K11}
 identifies the missing implication as (14) $\Rightarrow$ (13) in that preprint.
 His local gradient estimates and Theorem~15 of \cite{K08} give a route to
 the converse provided that suitable monotone paths exist. The path condition
 for \eqn{eq:psi} is Example~1(a) following his general Conjecture~16 on
-families with totally nonnegative gradient matrices. We prove the order
-implication directly. Neither the general path conjecture nor the existence
-of a global path in that example is asserted here.
+families with totally nonnegative gradient matrices. The proof below establishes the converse directly, without a path
+hypothesis. It applies also when some coordinates vanish or coincide.
+\Klemes{} gave a proof outline for equal-sum triples in
+\cite[Corollary~18]{K08}. His Proposition~19 concerns a fixed cutoff.
 
-The proof occupies Sections~\ref{sec:barrier}--\ref{sec:reverse}.
-One issue is how to improve a candidate while maintaining infinitely many
-threshold constraints. The barrier below reduces that task to a count of
-coordinates and an identity for products. Another issue is how many
-coefficient tests are needed. We answer the finite decision question in
-Sections~\ref{sec:finite} and~\ref{sec:dimension} and study sparse sampling
-in Sections~\ref{sec:gap}--\ref{sec:probsharp}. Appendix~\ref{sec:small}
-treats the exceptional low dimensions.
+The key step is an extremal argument. Starting from $x$, consider the
+vectors reachable under the four deformations of Section~\ref{sec:extreme}
+and the closure operations specified there. Retain those lying below $y$
+in the threshold order. Among them maximize the sum, then minimize the sum of
+squares. We show that an extremizer must contain a largest coordinate of $y$.
+The comparison then descends to one fewer variable. A threshold lemma
+allows each deformation to be checked using just a product identity and
+the number of coordinates in one interval. A related cancellation
+argument occurs in Brady's proof of monotone interpolation for third-order
+convexity \cite[Theorem~6.2]{Brady}, where the first two power sums
+are fixed. Here the sum can vary and a block of equal entries can move
+together.
+
+Two different finiteness questions arise. For a given pair $x,y$ the
+inequalities reduce to finitely many algebraic tests, with thresholds
+chosen from the pair. Nevertheless even on positive triples the order
+does not admit a representation by a fixed finite family of scalar
+functions. Sections~\ref{sec:finite} and~\ref{sec:dimension} prove these
+assertions. Section~\ref{sec:infinite} extends the equivalence to sequences.
+
+For a set of degrees and truncation orders to determine every comparison,
+its asymptotic slopes $k/r$ are decisive. For instance, in dimension
+$n\ge3$ one needs a mass test, slopes approaching $2$ from below or
+equal to $2$ at arbitrarily large $r$, and all slopes in $(2,n)$ as
+limit points. The endpoint condition is one-sided. On the probability
+simplex the corresponding boundary shifts to $3$ when $n\ge4$.
+Theorems~\ref{thm:sharp} and~\ref{thm:probsharp} give the precise
+criteria. Appendix~\ref{sec:small} treats the smaller dimensions.
 
 \section{A barrier for the threshold inequalities}\label{sec:barrier}
 
@@ -262,6 +277,7 @@ entries and use the same one or two further entries.
 \section{The least preorder preserved by four deformations}\label{sec:extreme}
 
 We state the extremal argument in a form independent of polynomials.
+For this purpose extend $\psi_t$ by $\psi_t(u)=u$ for $u<0$.
 Let $R$ be a preorder on finite real lists. Call $R$ admissible if it
 satisfies the following conditions.
 \begin{enumerate}
@@ -417,9 +433,10 @@ nondecreasing and concave, and suppose that
 \begin{equation}\label{eq:integral}
           J_\phi(v)=\int_0^v\frac{\phi(u)}{u}\,du
 \end{equation}
-is finite for every $v\ge0$. The finiteness condition is implicit when
-$J_\phi$ is real-valued. The value at $v=0$ is zero. For real lists one
-can extend $J_\phi$ continuously by zero to negative arguments.
+is finite for every $v\ge0$. The integral may be taken as an improper
+integral at zero, or equivalently as a Lebesgue integral with the value
+of the integrand at zero disregarded. Finiteness forces $\phi(0)=0$.
+For real lists extend $J_\phi$ continuously by zero to negative arguments.
 
 \begin{corollary}[Integral formulation]\label{cor:int}
 For finite nonnegative lists, $x\Lle y$ if and only if
@@ -446,11 +463,11 @@ implication. For the reverse take $\phi(u)=\min(u,t)$, which gives
 $J_\phi=\psi_t$ on $[0,\infty)$ by direct integration.
 \end{proof}
 
-The same computation shows that the intersection of the preorders for
-$\phi(u)=\min(u,t)$ is admissible. Indeed all the stated conditions are
-preserved under intersections. One may extend $\psi_t(u)=u$ to negative
-arguments, retaining continuity for this last assertion. This proves the
-remaining assertion in Theorem~\ref{thm:minimal}.
+For $\phi(u)=\min(u,t)$ this gives the threshold functions on the
+nonnegative half-line. Using $\psi_t(u)=u$ instead of zero for negative
+$u$ preserves continuity. The moving entries are nonnegative, so all
+motion inequalities are unchanged. Intersections preserve admissibility.
+This proves the remaining assertion in Theorem~\ref{thm:minimal}.
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}, $L$ to $F$]
 The coefficient preorder has closed upper sections by polynomial
@@ -1145,7 +1162,8 @@ of degree $k$ and $\psi_{\lambda t}(\lambda u)=\lambda\psi_t(u)$.
 \subsection{Recovering the largest coordinate}
 
 Write $b_k(j,p)=\binom{k}{j}p^j(1-p)^{k-j}$ and let $B_k(p)$ denote a
-binomial random variable with parameters $k,p$. For $0<p<q<1$,
+binomial random variable with parameters $k,p$. For integers $k\ge1$,
+$0\le j\le k$ and real numbers $0<p<q<1$,
 \begin{equation}\label{eq:likelihood}
  \frac{1}{k}\log\frac{b_k(j,q)}{b_k(j,p)}
   =\ell_{j/k}(p,q),\qquad
@@ -1227,7 +1245,7 @@ Use $X=(2,1)$ and $Y=(2,1/2,1/2)$. For $r<k\le2r$ the comparison is
 strict. Indeed, in the tail $T_r(w)\le T_r(w/2)^2$ coefficientwise,
 with equality through degree $r$ by \eqn{eq:mass} and strict inequality
 from $r+1$ to $2r$. Multiplying by $T_r(2w)$ preserves strictness there.
-If (A) fails only finitely many such pairs are sampled. Replace $X$ by
+If (A) fails, only finitely many such pairs are sampled. Replace $X$ by
 $(2-\delta,1+\delta)$ for a sufficiently small $0<\delta<1/2$ to preserve
 all of them. The remaining tests are automatic by equal mass for $k\le r$
 or by vanishing of the lower coefficient for $k>2r$. Yet the maximum of
@@ -1264,10 +1282,9 @@ We also have
 \begin{equation}\label{eq:probstrict}
            F_{k,r}(X)<F_{k,r}(Y)\qquad (r<k\le pr).
 \end{equation}
-Indeed $X\Fle W$ by Theorem~\ref{thm:main}. Balance the tail of $W$
-continuously by replacing it with
-$(1-ms,(u+s)^{[m]})$, $0\le s\le v-u$, retaining a possible initial
-zero. At every interior time $0<u+s<1-ms$, the velocity is a sum of
+Indeed $X\Fle W$ by Theorem~\ref{thm:main}. When $\alpha=3$,
+reinsert the deleted zero in $W$. Balance its tail continuously by
+replacing it with $(1-ms,(u+s)^{[m]})$, $0\le s\le v-u$. At every interior time $0<u+s<1-ms$, the velocity is a sum of
 $m$ directions II. For a pair $0<a<b$, its derivative in direction II
 is strictly positive in each degree $r<j\le2r$ since its degree-$j$
 coefficient is
@@ -1441,101 +1458,87 @@ largest coordinate, and the last test compares the products.
 For four probabilities the same tests fail even if all pairs with
 $3<k/r<4$ are added. Indeed, $H_3$ still fails.
 
+\clearpage
 \section{Formal verification}\label{sec:lean}
 
-The accompanying Lean~4 development uses Mathlib. The public results below
-are in the namespace \lean{KL}. The list formulation allows different
-lengths, while \lean{klemes_equivalence} expands the comparison on
-$\operatorname{Fin}(n)$ directly in terms of sums and polynomial
-coefficients. The statement \lean{klemes_original} uses the integrals
-in \eqn{eq:integral} on one side and the explicit sum in \eqn{eq:multi}
-on the other. With the Mathlib convention $\log 0=0$, the expression
-$\min(u,t)+t\max(\log(u/t),0)$ agrees with \eqn{eq:psi} also at zero.
-For infinite sequences the formal statements say that every real upper
-bound for the prefix quantities of $y$ bounds those of $x$. This is
-equivalent to comparison of their extended nonnegative suprema.
+The proofs were formalized in Lean~4.24.0 with Mathlib v4.24.0.
+The \href{https://github.com/mathinfty/klemes-orders/blob/8b4f5df423c05a031f296b6876d67b85d76d1bb6/lean/KlemesCore.lean}{source for the main theorem}
+can be checked independently of the extensions. In the namespace
+\lean{KL}, the statement \lean{klemes_original} writes out both the
+integrals in \eqn{eq:integral} and the sum in \eqn{eq:multi}, with no
+project-specific definitions on either side of the equivalence.
+The value assigned to $\log 0$ in Lean is $0$. In the expression
+$\min(u,t)+t\max(\log(u/t),0)$ this gives the required value at $u=0$.
+
+The table lists selected declarations in the accompanying formalization.
+For infinite sequences the comparison of extended suprema is phrased in
+terms of all real upper bounds of the prefix quantities.
+On nonnegative rational lists, \lean{Rational.check} decides the
+order by exact arithmetic. The entry point \lean{Rational.guarded}
+returns \lean{none} if any coordinate is negative.
 
 \begin{center}
-\renewcommand{\arraystretch}{1.14}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}p{0.57\linewidth}@{}}
+\small
+\renewcommand{\arraystretch}{1.17}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.39\linewidth}>{\raggedright\arraybackslash}p{0.56\linewidth}@{}}
 \toprule
-\textbf{Result}&\textbf{Lean declarations in \lean{KL}}\\
+Result & Lean declarations in \lean{KL}\\
 \midrule
-Equivalence, Theorem~\ref{thm:main}
-  &\lean{klemes_equivalence}, \lean{klemes_explicit}, \lean{L_iff_FOrder}\\
-Minimality, Theorem~\ref{thm:minimal}
+Theorem~\ref{thm:main} and Corollary~\ref{cor:int}
+  &\lean{L_iff_FOrder}, \lean{klemes_equivalence}, \lean{klemes_original}\\
+Theorem~\ref{thm:minimal}
   &\lean{RespectsMoves.of_L}, \lean{generated_order}\\
-Admissible preorders
-  &\lean{L_respects_moves}, \lean{F_respects_moves}, \lean{Kernel.respects}\\
-Integral formulation, Corollary~\ref{cor:int}
-  &\lean{integral_iff_L}, \lean{klemes_original}\\
-Barrier and extremum
-  &\lean{barrier}, \lean{optimal_exists}, \lean{Optimal.contains_max}\\
-First-moment bounds
-  &\lean{exp_P_bounds}, \lean{normalizedLog_tendsto}\\
-Finite test, Theorem~\ref{thm:finite}
-  &\lean{Cell.L_iff_test}, \lean{Rational.check_iff_FOrder}\\
-Fixed scores, Theorem~\ref{thm:scores}
+Theorem~\ref{thm:finite}
+  &\lean{Cell.L_iff_test}, \lean{Rational.check_iff_FOrder}, \lean{Rational.guarded_spec}\\
+Theorem~\ref{thm:scores}
   &\lean{no_finite_scores_strict}, \lean{no_finite_prob_scores_strict}\\
-Equal sums in dimension three
-  &\lean{L_triple_same_sum}\\
-Sequences, Theorem~\ref{thm:seq}
+Theorem~\ref{thm:seq}
   &\lean{InfL_iff_InfF}\\
-Separation, Theorem~\ref{thm:gap}
-  &\lean{uniform_exponential_gap}, \lean{uniform_window}\\
-Sparse degrees
-  &\lean{sparse_iff}, \lean{inf_sparse_iff}\\
-Sampling and schedules
-  &\lean{robust_sampling}, \lean{inf_sample_iff}, \lean{one_coefficient_per_cutoff}\\
-Prescribed slope and contact
-  &\lean{lower_cost}, \lean{Touch.off_contact}, \lean{interior_touch}, \lean{boundary_touch}\\
-Determining sets
-  &\lean{sharp_sampling}, \lean{exact_sampling_criterion}\\
-Maximum occupancy
-  &\lean{boundedWords_eq}, \lean{maxLoad_order_iff}, \lean{occupancy_sparse}, \lean{occupancy_window}, \lean{occupancy_schedule}\\
-Probability simplex
-  &\lean{sharp_equal_sampling}, \lean{exact_probability_criterion}\\
-Small dimensions
-  &\lean{sharp_sampling_one}, \lean{sharp_sampling_two}, \lean{probability_sampling_two}, \lean{probability_sampling_three}\\
+Theorem~\ref{thm:gap}
+  &\lean{uniform_exponential_gap}, \lean{uniform_window_near}\\
+Theorem~\ref{thm:sampling} and Corollary~\ref{cor:schedule}
+  &\lean{robust_sampling}, \lean{positive_involutive_schedule}\\
+Lemma~\ref{lem:lower} and Theorem~\ref{thm:sharp}
+  &\lean{lower_cost_explicit}, \lean{exact_sampling_criterion}\\
+Proposition~\ref{prop:prob} and Theorem~\ref{thm:probsharp}
+  &\lean{boundedWords_eq}, \lean{maxLoad_order_iff}, \lean{exact_probability_criterion}\\
+Appendix~\ref{sec:small}
+  &\lean{sharp_sampling_two}, \lean{probability_sampling_three}\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-The formalization verifies mathematical statements. Some elementary
-arguments above use shorter equivalent calculations. For example, the
-word identity is proved formally by splitting off one letter and
-differentiating a polynomial. The rational procedure
-\lean{KL.Rational.guarded} rejects negative coordinates and otherwise
-returns the Boolean result of the exact test. The Lean kernel can check
-the example following Theorem~\ref{thm:finite} by rational arithmetic.
+The development of the mathematical arguments, the formal proofs and
+the manuscript involved substantial use of generative AI tools.
+Lean checks the formal statements. Source files for the main comparison
+and instructions for reproducing its verification are available in the
+\href{https://github.com/mathinfty/klemes-orders}{\texttt{mathinfty/klemes-orders} repository}.
 
 \begin{thebibliography}{9}
-\bibitem{K08}
-I.~\Klemes, \emph{Symmetric polynomials, $p$-norm inequalities, and
-certain functionals related to majorization}, preprint (2008),
-\href{https://arxiv.org/abs/0806.2686}{arXiv:0806.2686}.
-See \href{https://arxiv.org/pdf/0806.2686\#page=3}{p.~3} and
-\href{https://arxiv.org/pdf/0806.2686\#page=35}{pp.~35--39} for the
-converse, the path question and the discussion of finite tests.
 
-\bibitem{K11}
-I.~\Klemes, \emph{Symmetric polynomials and $\ell^p$ inequalities for
-certain intervals of $p$},
-\href{https://www.math.uh.edu/~hjm/Vol37-1.html}{Houston J. Math.
-\textbf{37} (2011), no.~1, 285--295}.
-See \href{https://arxiv.org/pdf/1002.3938v2\#page=18}{arXiv:1002.3938v2,
-p.~18} for the discussion following (14).
-
-\bibitem{HBG}
-P.~Hack, D.~A.~Braun and S.~Gottwald,
-\emph{Representing preorders with injective monotones},
-\href{https://doi.org/10.1007/s11238-021-09861-w}{Theory Decis.
-\textbf{93} (2022), 663--690}.
+\bibitem{Brady}
+Z.~Brady, \emph{Inequalities and higher order convexity}, 2011,
+\href{https://arxiv.org/abs/1108.5249}{arXiv:1108.5249}.
 
 \bibitem{DG}
 A.~DasGupta, \emph{Exact tail probabilities and percentiles of the
-multinomial maximum}, \href{https://www.stat.purdue.edu/~dasgupta/mult.pdf}{technical
-report, Purdue University}. See the general coefficient formula at the
-start of p.~3.
+multinomial maximum}, technical report, Purdue University,
+\url{https://www.stat.purdue.edu/~dasgupta/mult.pdf}.
+
+\bibitem{HBG}
+P.~Hack, D.~A.~Braun and S.~Gottwald, \emph{Representing preorders with
+injective monotones}, Theory Decis. \textbf{93} (2022), no.~4, 663--690,
+\href{https://doi.org/10.1007/s11238-021-09861-w}{doi:10.1007/s11238-021-09861-w}.
+
+\bibitem{K08}
+I.~\Klemes, \emph{Symmetric polynomials, $p$-norm inequalities, and
+certain functionals related to majorization}, 2008,
+\href{https://arxiv.org/abs/0806.2686}{arXiv:0806.2686}.
+
+\bibitem{K11}
+I.~\Klemes, \emph{Symmetric polynomials and $\ell^p$ inequalities for
+certain intervals of $p$}, Houston J. Math. \textbf{37} (2011), no.~1,
+285--295. Preprint \href{https://arxiv.org/abs/1002.3938v2}{arXiv:1002.3938v2}.
+
 \end{thebibliography}
 \end{document}

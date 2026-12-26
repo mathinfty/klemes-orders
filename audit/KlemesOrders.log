@@ -1,8 +1,8 @@
 Lean (version 4.24.0, x86_64-unknown-linux-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
 Mathlib f897ebcf72cd16f89ab4577d0c826cd14afaafc7
 Command: lean -j2 -t0 KlemesOrders.lean
-Source SHA256: 47e70a565f968042e6f4aa4bcae6773badf20a7e9fa95080ce3c7f9fd570eb1f
-Source: 8725 lines; 33 direct Mathlib imports
+Source SHA256: c890facbad9e4a5d017180f23d71617c93b9eed3de4830c97334aeb2b4383b66
+Source: 8874 lines; 33 direct Mathlib imports
 
 'KL.Kernel.continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
 'KL.Kernel.deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -80,6 +80,7 @@ KL.klemes_original {n : ℕ} (x y : Fin n → ℝ) (hx : ∀ (i : Fin n), 0 ≤ 
 'KL.occupancy_schedule' depends on axioms: [propext, Classical.choice, Quot.sound]
 'KL.Touch.small_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
 'KL.scale_F' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.lower_cost_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
 'KL.lower_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
 'KL.Cell.G_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
 'KL.Cell.G_deriv_continuousOn' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -160,8 +161,12 @@ KL.exact_probability_criterion {n : ℕ} (hn : 4 ≤ n) (D : ℕ → ℕ → Pro
 'KL.ProbDimension.standard_probabilities' depends on axioms: [propext, Classical.choice, Quot.sound]
 'KL.no_finite_prob_scores_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
 'KL.no_finite_prob_scores_of_four_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.positive_dense_schedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.positive_involutive_schedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.uniform_window_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.uniform_window_near' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 Lean exit code: 0
-Distinct axiom reports: 117
-Wall time in seconds: 358.42
+Distinct axiom reports: 122
+Wall time in seconds: 442.67
 PASS

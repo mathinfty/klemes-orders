@@ -632,7 +632,154 @@ end Klemes
 #print axioms Klemes.pair_counterexample
 end
 
-/- ======== 03   GradientNegative ======== -/
+/- ======== 03   KLPathPairSmooth ======== -/
+
+/-!
+# A globally smooth counterexample to the path conjecture
+
+The transition function is constant on both tails. After a translation,
+its germ at any point therefore agrees with its germ at a point of a
+fixed compact interval. The same observation in two coordinates bounds
+each iterated derivative of every translated gate uniformly. Summability
+of the masses now gives smoothness of both walls and all family members.
+-/
+
+noncomputable section
+namespace Klemes
+open Real Set Filter Topology
+open scoped ContDiff
+
+lemma gate_infty (a b : ℝ) : ContDiff ℝ ∞ (gate a b) := by
+  have h : ContDiff ℝ ∞ smoothTransition := smoothTransition.contDiff
+  exact (h.comp (contDiff_fst.sub contDiff_const)).mul
+    (h.comp (contDiff_snd.sub contDiff_const))
+
+/-- A translated copy near the origin can always be taken from the
+compact interval, including when the transition is locally constant. -/
+private lemma transition_germ (x : ℝ) :
+    ∃ u ∈ Icc (-1:ℝ) 2,
+      ∀ᶠ z : ℝ in 𝓝 0, smoothTransition (z+x) = smoothTransition (z+u) := by
+  by_cases hx : x < 0
+  · refine ⟨-1, by norm_num, ?_⟩
+    filter_upwards [gt_mem_nhds (neg_pos.mpr hx), gt_mem_nhds (zero_lt_one : (0:ℝ) < 1)]
+      with z hz hz'
+    rw [smoothTransition.zero_of_nonpos (show z+x ≤ 0 by linarith),
+      smoothTransition.zero_of_nonpos (show z+(-1) ≤ 0 by linarith)]
+  by_cases hx' : 1 < x
+  · refine ⟨2, by norm_num, ?_⟩
+    filter_upwards [lt_mem_nhds (sub_neg.mpr hx'), lt_mem_nhds (show (-1:ℝ) < 0 by norm_num)]
+      with z hz hz'
+    rw [smoothTransition.one_of_one_le (show 1 ≤ z+x by linarith),
+      smoothTransition.one_of_one_le (show 1 ≤ z+2 by linarith)]
+  exact ⟨x, ⟨by linarith, by linarith⟩, Eventually.of_forall (fun _ => rfl)⟩
+
+/-- The same compact square controls all shifts and derivative orders. -/
+private lemma gate_germ (a b : ℝ) (p : Plane) :
+    ∃ q ∈ (Icc (-1:ℝ) 2) ×ˢ (Icc (-1:ℝ) 2),
+      (fun z => gate a b (z+p)) =ᶠ[𝓝 (0:Plane)] (fun z => gate 0 0 (z+q)) := by
+  obtain ⟨u,hu,hu'⟩ := transition_germ (p.1-a)
+  obtain ⟨v,hv,hv'⟩ := transition_germ (p.2-b)
+  refine ⟨(u,v), ⟨hu,hv⟩, ?_⟩
+  have hfst : Tendsto (fun z : Plane => z.1) (𝓝 0) (𝓝 0) := continuous_fst.continuousAt
+  have hsnd : Tendsto (fun z : Plane => z.2) (𝓝 0) (𝓝 0) := continuous_snd.continuousAt
+  filter_upwards [hfst.eventually hu', hsnd.eventually hv'] with z hz hz'
+  change smoothTransition (z.1+p.1-a) * smoothTransition (z.2+p.2-b) =
+    smoothTransition (z.1+u-0) * smoothTransition (z.2+v-0)
+  rw [add_sub_assoc, add_sub_assoc z.2, sub_zero, sub_zero, hz, hz']
+
+theorem gate_derivative_bound (k : ℕ) :
+    ∃ C : ℝ, ∀ a b : ℝ, ∀ p : Plane, ‖iteratedFDeriv ℝ k (gate a b) p‖ ≤ C := by
+  have hs : IsCompact ((Icc (-1:ℝ) 2) ×ˢ (Icc (-1:ℝ) 2)) :=
+    isCompact_Icc.prod isCompact_Icc
+  have hc := (contDiff_infty.mp (gate_infty 0 0) k).continuous_iteratedFDeriv'
+  obtain ⟨C,hC⟩ := hs.exists_bound_of_continuousOn hc.continuousOn
+  refine ⟨C, fun a b p => ?_⟩
+  obtain ⟨q,hq,h⟩ := gate_germ a b p
+  have he := (h.iteratedFDeriv ℝ k).eq_of_nhds
+  rw [iteratedFDeriv_comp_add_right, iteratedFDeriv_comp_add_right, zero_add, zero_add] at he
+  rw [he]
+  exact hC q hq
+
+variable (m : Mass)
+
+theorem wall_infty (a b : ℚ → ℝ) : ContDiff ℝ ∞ (wall m a b) := by
+  choose C hC using gate_derivative_bound
+  let f (r : ℚ) := m.w r • gate (a r) (b r)
+  have hf (r : ℚ) : ContDiff ℝ ∞ (f r) := (gate_infty _ _).const_smul (m.w r)
+  refine contDiff_tsum (v := fun k r => m.w r * C k) hf
+    (fun k _ => m.summ.mul_right (C k)) ?_
+  intro k r p _
+  have hk : ContDiffAt ℝ k (gate (a r) (b r)) p :=
+    (contDiff_infty.mp (gate_infty _ _) k).contDiffAt
+  change ‖iteratedFDeriv ℝ k (m.w r • gate (a r) (b r)) p‖ ≤ m.w r * C k
+  rw [iteratedFDeriv_const_smul_apply hk, norm_smul, Real.norm_eq_abs, abs_of_pos (m.pos r)]
+  exact mul_le_mul_of_nonneg_left (hC k _ _ _) (m.pos r).le
+
+theorem phi_infty : ContDiff ℝ ∞ (phi m) :=
+  (wall_infty m _ _).sub ((wall_infty m _ _).comp contDiff_id.neg)
+
+namespace Pair
+
+theorem member_infty (α : ℝ) : ContDiff ℝ ∞ (member m α) := by
+  have g : ContDiff ℝ ∞ smoothTransition := smoothTransition.contDiff
+  have h (z : Plane → ℝ) (hz : ContDiff ℝ ∞ z) :
+      ContDiff ℝ ∞ (fun p => H (z p) (phi m p)) :=
+    (hz.exp.mul (g.comp (phi_infty m))).sub (hz.neg.exp.mul (g.comp (phi_infty m).neg))
+  exact (h _ contDiff_fst).add (contDiff_const.mul (h _ contDiff_snd))
+
+/-- The whole family is smooth on the plane. All five minors are
+positive away from the common zero set and vanish on that set. -/
+theorem smooth_family {α β : ℝ} (hα : 0 < α) (hβ : α < β) :
+    ContDiff ℝ ∞ (member m α) ∧ ContDiff ℝ ∞ (member m β) ∧
+    (∀ x y, TN (member m α) (member m β) x y) ∧
+    (∀ x y, member m α (x,y) ≠ 0 → Strict (member m α) (member m β) x y) ∧
+    (∀ x y, member m α (x,y) = 0 → Flat (member m α) (member m β) x y) ∧
+    Strict (member m α) (member m β) 3 1 ∧
+    (∀ x, member m α (x,ridge m x) = 0 ∧ member m β (x,ridge m x) = 0) ∧
+    0 < ridge m 3 ∧ ridge m 3 < 3 ∧ 0 < ridge m 4 ∧ ridge m 4 < 4 ∧
+    ¬ ∃ γ : ℝ → Plane, ContDiffOn ℝ 1 γ (Icc 0 1) ∧
+      γ 0 = (3,ridge m 3) ∧ γ 1 = (4,ridge m 4) ∧
+      MonotoneOn (member m α ∘ γ) (Icc 0 1) :=
+  ⟨member_infty m α, member_infty m β, (family m hα hβ).2.2⟩
+
+end Pair
+
+/-- Two globally smooth functions with a totally nonnegative Jacobian.
+The endpoints are strictly inside the ordered cone. Even a path allowed
+to leave the cone cannot make either one of the functions monotone. -/
+theorem smooth_pair_counterexample :
+    ∃ (F G : Plane → ℝ) (p q : Plane),
+      ContDiff ℝ ∞ F ∧ ContDiff ℝ ∞ G ∧
+      (∀ x y, Pair.TN F G x y) ∧
+      (∀ x y, F (x,y) = 0 ↔ G (x,y) = 0) ∧
+      (∀ x y, F (x,y) ≠ 0 → Pair.Strict F G x y) ∧
+      (∀ x y, F (x,y) = 0 → Pair.Flat F G x y) ∧
+      Pair.Strict F G 3 1 ∧
+      p ≠ q ∧ 0 < p.2 ∧ p.2 < p.1 ∧ 0 < q.2 ∧ q.2 < q.1 ∧
+      F p = 0 ∧ F q = 0 ∧ G p = 0 ∧ G q = 0 ∧
+      ¬ ∃ γ : ℝ → Plane, ContDiffOn ℝ 1 γ (Icc 0 1) ∧
+        γ 0 = p ∧ γ 1 = q ∧
+        (MonotoneOn (F ∘ γ) (Icc 0 1) ∨ MonotoneOn (G ∘ γ) (Icc 0 1)) := by
+  obtain ⟨m⟩ := mass_exists
+  have h₁ : (0:ℝ) < 1 := zero_lt_one
+  have h₂ : (1:ℝ) < 2 := by norm_num
+  obtain ⟨hf,hg,htn,hstrict,hflat,hpos,hzero,h3,h3',h4,h4',hno⟩ :=
+    Pair.smooth_family m h₁ h₂
+  refine ⟨Pair.member m 1, Pair.member m 2, (3,ridge m 3), (4,ridge m 4),
+    hf, hg, htn, fun x y => (Pair.level m h₁ x y).trans (Pair.level m (h₁.trans h₂) x y).symm,
+    hstrict, hflat, hpos, by intro h; norm_num at h, h3, h3', h4, h4',
+    (hzero 3).1, (hzero 4).1, (hzero 3).2, (hzero 4).2, ?_⟩
+  rintro ⟨γ,hs,h0,h1,hm|hm⟩
+  · exact hno ⟨γ,hs,h0,h1,hm⟩
+  · exact Pair.impossible m (h₁.trans h₂) hs h0 h1 hm
+
+end Klemes
+
+#print axioms Klemes.Pair.smooth_family
+#print axioms Klemes.smooth_pair_counterexample
+end
+
+/- ======== 04   GradientNegative ======== -/
 
 /-!
 # Klemeš, arXiv:0806.2686, Example 3 on p. 37

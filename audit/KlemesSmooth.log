@@ -1,0 +1,92 @@
+Lean (version 4.24.0, x86_64-unknown-linux-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+Mathlib f897ebcf72cd16f89ab4577d0c826cd14afaafc7
+Command: lean -j1 -t0 KlemesSmooth.lean
+Source SHA256: a8d23c9afbd95ac360967ae8dcf74941fbf27e3cb733ba23342b31cb98194759
+Source: 4408 lines; 26 direct Mathlib imports
+
+'KL.Smooth.Path.trans' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Smooth.Arc.segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Smooth.Arc.stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.arcL₁' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.arcL₂' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.arcL₃' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.arcL₄' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.root_arc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Smooth.stable_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.flow2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.flow3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.FiniteMotion.endpoint₂' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.FiniteMotion.endpoint₃' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.MoveChain.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Counted.reserve_length_equal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Counted.fill_batch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Counted.hit_batch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Counted.fill' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Counted.hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.short_chain_equal_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.short_chain_of_L' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.L_iff_short_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Smooth.rich' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.smooth_monotone_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.optimal_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.Optimal.contains_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.order1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.order2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.order3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.order4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.RespectsMoves.of_L' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.FOrder_of_L' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.exp_P_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.limit_P' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.L_of_FOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
+KL.klemes_equivalence {n : ℕ} (x y : Fin n → ℝ) (hx : ∀ (i : Fin n), 0 ≤ x i) (hy : ∀ (i : Fin n), 0 ≤ y i) :
+  (∀ (t : ℝ),
+      0 < t →
+        ∑ i, (min (x i) t + t * max (Real.log (x i / t)) 0) ≤ ∑ i, (min (y i) t + t * max (Real.log (y i / t)) 0)) ↔
+    ∀ (k r : ℕ),
+      1 ≤ k →
+        1 ≤ r →
+          (∏ i, ∑ j ∈ Finset.range (r + 1), Polynomial.C (x i ^ j / ↑j.factorial) * Polynomial.X ^ j).coeff k ≤
+            (∏ i, ∑ j ∈ Finset.range (r + 1), Polynomial.C (y i ^ j / ↑j.factorial) * Polynomial.X ^ j).coeff k
+'KL.L_iff_FOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.klemes_equivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
+KL.smooth_logarithmic_path {n : ℕ} {x y : Fin n → ℝ} (hx : ∀ (i : Fin n), 0 ≤ x i) (hy : ∀ (i : Fin n), 0 ≤ y i)
+  (hs : Antitone x) (ht : Antitone y)
+  (hl :
+    ∀ (t : ℝ),
+      0 < t →
+        ∑ i, (min (x i) t + t * max (Real.log (x i / t)) 0) ≤ ∑ i, (min (y i) t + t * max (Real.log (y i / t)) 0)) :
+  ∃ γ,
+    ContDiff ℝ (↑⊤) γ ∧
+      (∀ u ≤ 0, γ u = x) ∧
+        (∀ u ≥ 1, γ u = y) ∧
+          (∀ (u : ℝ), Antitone (γ u) ∧ ∀ (i : Fin n), 0 ≤ γ u i) ∧
+            (∀ (u v : ℝ),
+                u ≤ v →
+                  ∀ (t : ℝ),
+                    0 < t →
+                      ∑ i, (min (γ u i) t + t * max (Real.log (γ u i / t)) 0) ≤
+                        ∑ i, (min (γ v i) t + t * max (Real.log (γ v i / t)) 0)) ∧
+              ∀ (u v : ℝ),
+                u ≤ v →
+                  ∀ (k r : ℕ),
+                    1 ≤ r →
+                      (∏ i,
+                              ∑ j ∈ Finset.range (r + 1),
+                                Polynomial.C (γ u i ^ j / ↑j.factorial) * Polynomial.X ^ j).coeff
+                          k ≤
+                        (∏ i,
+                              ∑ j ∈ Finset.range (r + 1),
+                                Polynomial.C (γ v i ^ j / ↑j.factorial) * Polynomial.X ^ j).coeff
+                          k
+'KL.smooth_logarithmic_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.smooth_coefficient_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.MoveChain.positiveCount_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.exact_zero_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KL.exact_probability_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Lean exit code: 0
+Distinct axiom reports: 43
+Wall time in seconds: 215.16
+PASS
